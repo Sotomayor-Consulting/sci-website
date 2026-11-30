@@ -1,0 +1,175 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+import { Card, CardContent } from "@/components/starwind/card";
+
+interface Props extends HTMLAttributes<"section"> {
+  /**
+   * Fecha de cierre interpretada en la zona horaria local del visitante.
+   * El valor predeterminado mantiene activo todo el viernes 4 de diciembre.
+  */
+  targetDate?: string;
+}
+
+const {
+  targetDate = "2026-12-04T23:59:59",
+  class: className,
+  ...rest
+} = Astro.props;
+
+const units = [
+  { key: "days", label: "Días" },
+  { key: "hours", label: "Horas" },
+  { key: "minutes", label: "Minutos" },
+  { key: "seconds", label: "Segundos" },
+] as const;
+---
+
+<section
+  data-fomo-countdown
+  data-target-date={targetDate}
+  class:list={[
+    "flex w-full items-center justify-center p-4 antialiased",
+    className,
+  ]}
+  aria-label="Tiempo restante"
+  {...rest}
+>
+  <div
+    class="flex w-fit max-w-full items-start gap-1 sm:gap-3 md:gap-4"
+    role="timer"
+    aria-live="off"
+  >
+    {
+      units.map((unit, index) => (
+        <>
+          {index > 0 && (
+            <div
+              class="flex h-14 flex-col items-center justify-center gap-1.5 pt-1 sm:h-20 sm:gap-2.5 md:h-24"
+              aria-hidden="true"
+            >
+              <span class="size-0.5 rounded-full bg-[#ff6b4a]/80 sm:size-1" />
+              <span class="size-0.5 rounded-full bg-[#ff6b4a]/80 sm:size-1" />
+            </div>
+          )}
+
+          <div class="flex w-14 min-w-0 flex-col items-center sm:w-20 md:w-24">
+            <Card
+              class="aspect-square w-full gap-0 rounded-xl border-0 border-t-4 border-[#ff6b4a] bg-[#1c1d24] py-0 text-white shadow-lg ring-0 sm:rounded-2xl sm:border-t-[5px]"
+            >
+              <CardContent
+                class="flex h-full items-center justify-center px-1 sm:px-3"
+              >
+                <span
+                  data-countdown-value={unit.key}
+                  class="text-xl leading-none font-bold tracking-tight text-white tabular-nums sm:text-[2.4rem] md:text-[2.4rem]"
+                >
+                  00
+                </span>
+              </CardContent>
+            </Card>
+            <span
+              class="mt-2.5 max-w-full text-center text-[0.4rem] leading-none font-semibold tracking-[0.1em] text-[#8e9099] uppercase sm:mt-3 sm:text-[0.6rem] sm:tracking-[0.16em] md:text-[0.7rem]"
+            >
+              {unit.label}
+            </span>
+          </div>
+        </>
+      ))
+    }
+  </div>
+
+  <p
+    data-countdown-status
+    class="sr-only"
+    role="status"
+    aria-live="polite"
+  >
+    La cuenta regresiva está en curso.
+  </p>
+</section>
+
+<script>
+  type CountdownElement = HTMLElement & {
+    countdownInterval?: number;
+  };
+
+  const padValue = (value: number) => String(value).padStart(2, "0");
+
+  const initializeCountdown = (root: CountdownElement) => {
+    if (root.dataset.countdownInitialized === "true") return;
+
+    const targetValue = root.dataset.targetDate;
+    const target = targetValue ? new Date(targetValue) : null;
+    if (!target || Number.isNaN(target.getTime())) return;
+
+    const values = {
+      days: root.querySelector<HTMLElement>('[data-countdown-value="days"]'),
+      hours: root.querySelector<HTMLElement>('[data-countdown-value="hours"]'),
+      minutes: root.querySelector<HTMLElement>(
+        '[data-countdown-value="minutes"]',
+      ),
+      seconds: root.querySelector<HTMLElement>(
+        '[data-countdown-value="seconds"]',
+      ),
+    };
+    const status = root.querySelector<HTMLElement>("[data-countdown-status]");
+
+    if (Object.values(values).some((element) => !element)) return;
+
+    root.dataset.countdownInitialized = "true";
+
+    const render = () => {
+      const millisecondsRemaining = Math.max(0, target.getTime() - Date.now());
+      const totalSeconds = Math.ceil(millisecondsRemaining / 1000);
+      const days = Math.floor(totalSeconds / 86_400);
+      const hours = Math.floor((totalSeconds % 86_400) / 3_600);
+      const minutes = Math.floor((totalSeconds % 3_600) / 60);
+      const seconds = totalSeconds % 60;
+
+      values.days!.textContent = padValue(days);
+      values.hours!.textContent = padValue(hours);
+      values.minutes!.textContent = padValue(minutes);
+      values.seconds!.textContent = padValue(seconds);
+
+      root.setAttribute(
+        "aria-label",
+        `${days} días, ${hours} horas, ${minutes} minutos y ${seconds} segundos restantes`,
+      );
+
+      if (millisecondsRemaining <= 0) {
+        if (root.countdownInterval !== undefined) {
+          window.clearInterval(root.countdownInterval);
+          delete root.countdownInterval;
+        }
+        root.dataset.expired = "true";
+        if (status) status.textContent = "La cuenta regresiva ha finalizado.";
+      }
+    };
+
+    render();
+    if (root.dataset.expired !== "true") {
+      root.countdownInterval = window.setInterval(render, 1000);
+    }
+  };
+
+  const initializeCountdowns = () => {
+    document
+      .querySelectorAll<CountdownElement>("[data-fomo-countdown]")
+      .forEach(initializeCountdown);
+  };
+
+  initializeCountdowns();
+  document.addEventListener("astro:page-load", initializeCountdowns);
+  document.addEventListener("astro:before-swap", () => {
+    document
+      .querySelectorAll<CountdownElement>("[data-fomo-countdown]")
+      .forEach((root) => {
+        if (root.countdownInterval !== undefined) {
+          window.clearInterval(root.countdownInterval);
+          delete root.countdownInterval;
+        }
+        delete root.dataset.countdownInitialized;
+      });
+  });
+</script>

@@ -1,39 +1,30 @@
 ---
 import { Image } from "astro:assets";
-import { Button } from "@/components/starwind/button";
+
+import Contador from "@/components/ui/blocks/contador.astro";
 import backgroundImage from "@images/extract_BLACK_FRIDAY_BACKGROUND_GRUNGE_P_D.avif";
 import HeromImage from "@images/BLACK_FRIDAY_BACKGROUND_GRUNGE_P_D_v2_TRANSPARENTE_TEXTO.avif";
 ---
 
-<section class="isolate border-b border-white/10">
-  <div class="h-fit md:h-screen">
+<section
+  class="isolate overflow-hidden border-b border-white/10 bg-[#0f0f13] [background-image:var(--hero-image)] [background-position:center] [background-size:cover] [background-repeat:no-repeat] xl:min-h-screen"
+  style={`--hero-image: url('${backgroundImage.src}');`}
+>
+  <div class="flex flex-col items-center xl:min-h-screen">
+    <Contador
+      targetDate="2026-12-04T18:00:00"
+      class="shrink-0 bg-transparent py-3 sm:py-4"
+    />
     <div
-      class="pointer-events-none flex h-full items-center justify-center [background-image:var(--hero-image)] [background-position:center_top] [background-repeat:no-repeat] [background-size:auto_100%]"
-      style={`--hero-image: url('${backgroundImage.src}');`}
+      class="pointer-events-none flex min-h-0 w-full flex-1 items-center justify-center px-3 pb-4 sm:px-6 sm:pb-6"
     >
-      <Image src={HeromImage} alt="Hero Image" class="h-fit w-auto" />
+      <Image
+        src={HeromImage}
+        alt="Black Friday: descuento en la planificación y diseño de tu LLC"
+        class="h-auto max-h-[76svh] w-full object-contain"
+        loading="eager"
+        fetchpriority="high"
+      />
     </div>
-
-    <!-- <div class="mx-auto flex flex-col items-center gap-7 bg-gradient-to-b py-6 [background-image:var(--hero-image)] [background-size:cover,cover] [background-position:center_-666px] [background-repeat:no-repeat,no-repeat]" style={`--hero-image: url('${backgroundImage.src}');`}>
-      <div>
-        <h1
-          class="font-display max-w-3xl text-center text-3xl leading-tight font-bold tracking-[-.035em] sm:text-3xl"
-        >
-          Este Black Friday, la Planificación y Diseño de tu LLC tiene hasta 50%
-          de descuento.
-        </h1>
-      </div>
-      <div class="flex max-w-sm flex-col gap-3 md:items-end">
-        <Button
-          as="a"
-          href="#agendar"
-          variant="outline"
-          size="lg"
-          class="bg-primary/90 text-foreground hover:bg-primary border-0 transition-all delay-110 hover:-translate-y-0.5 hover:text-[#0d2537] md:min-w-52"
-        >
-          Agenda tu reunión
-        </Button>
-      </div>
-    </div> -->
   </div>
 </section>
