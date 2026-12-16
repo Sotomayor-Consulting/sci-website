@@ -3,7 +3,7 @@
 **Lectura obligatoria para cualquier agente (Claude u otro) que trabaje en este repo.**
 Antes de tocar código del embudo `diagnostico-llc` (landings, `functions/api/diagnostico-*`, Supabase, Odoo o n8n), leer completo este documento. Ignorarlo lleva a repetir bugs ya corregidos o a romper piezas que viven fuera de git (Supabase, Odoo, n8n) y que este documento es la única fuente que las describe.
 
-Última actualización: 2026-10-24.
+Última actualización: 2026-12-08.
 
 ---
 
@@ -353,6 +353,17 @@ El usuario pasó una pieza publicitaria (imagen) con el mensaje que quiere en el
 - El flujo de pasos sigue igual: el submit del paso 2 valida, registra el tracking, muestra el paso 3, emite `calendar:activate` sobre `[data-calendar-paso]` y hace scroll al inicio. `calendar:back` regresa al paso 2 y enfoca el título de contacto.
 - Copy: las tres landings dicen ahora 60 minutos. **Advertencia:** el Event Type real de Zcal documentado en `src/pages/leads-landing/_campanas-llc.md` duraba 30 minutos y `/60-USA` era solo el slug de la URL; `test-landing-api` también está configurado en 60 minutos. Si la asesoría comercial debe durar 30, hay que corregir tanto el Event Type de Calnode como el copy.
 - Verificación: `pnpm astro check` con 0 errores, `pnpm build` con 160 páginas y revisión del HTML generado (slug `test-landing-api` presente, sin `zcal` ni `api/leads`, `required` en la pregunta y copy de 60 min). Falta la prueba E2E con `CALNODE_API_KEY` real contra `test-landing-api`, que crea eventos reales en Calnode y debe cancelarse al terminar.
+
+---
+
+### 3.19 Migración de `agendar-asesoria-llc-copy` a Astro (2026-12-08)
+
+- `/agendar-asesoria-llc-copy/` se genera desde `src/pages/agendar-asesoria-llc-copy/index.astro`. Tailwind se compila con Vite mediante `src/assets/styles/agendar-asesoria-llc-copy.css`, con esa página como única fuente y sin Preflight para conservar los márgenes del HTML original.
+- La cinta se genera a partir de una sola lista. Se conservan el calendario de Zcal, su scroll inicial y alturas por paso, el tracking existente y `noindex,nofollow`.
+- La réplica independiente en `/agendar-asesoria-llc-copy/calendario/` importa `src/assets/styles/global.css` directamente y define sus valores propios con utilidades arbitrarias de Tailwind, también en los estados que genera el JavaScript. La disponibilidad y la duración se consultan en `/api/slots` y `/api/event-type` con `LLC_EVENT_TYPE_SLUG` (actualmente `landing-event`); comparte la normalización de horarios con `CalendarioPaso.astro`. Seleccionar un horario emite `calendar:select`, sin crear una reserva.
+- El calendario del mes empieza centrado y sin fecha preseleccionada. Al elegir un día se revela la columna de horarios (debajo del mes en móvil); al elegir una hora se cargan las preguntas del evento desde `/api/questions` y se renderizan en el orden de Calnode dentro de la misma tarjeta.
+- La selección de una hora sustituye el calendario por el formulario. «Confirmar agenda» envía los datos de contacto, las respuestas y la hora original con su zona a `/api/booking`, con idempotencia por horario durante la sesión. Un `409` devuelve al selector y recarga la disponibilidad; el éxito sustituye el formulario por la confirmación.
+- La página usa el bloque reutilizable `src/components/ui/blocks/CalendarioAgenda.astro`. Cada instancia tiene su propio estado y acepta un `slug` de Calnode. El formulario y sus preguntas se revelan con Tailwind y el campo de WhatsApp ofrece los prefijos de Ecuador, Estados Unidos y México con sus banderas.
 
 ---
 

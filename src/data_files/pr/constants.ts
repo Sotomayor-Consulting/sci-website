@@ -5,7 +5,7 @@ export const SITE = {
   tagline: "Sotomayor Consulting International | Assessoria Global para Patrimônio e Negócios",
   description: "Ajudamos você a construir, proteger e expandir seu patrimônio internacionalmente. Oferecemos soluções integrais para o crescimento do seu negócio.",
   description_short: "Ajudamos você a construir, proteger e expandir seu patrimônio internacionalmente.",
-  url: "https://sotomayorconsulting.com",
+  url: "https://www.sotomayorconsulting.com",
   author: "Sotomayor Consulting International",
   inLanguage: "pt-BR"
 };

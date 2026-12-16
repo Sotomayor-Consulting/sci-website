@@ -5,7 +5,7 @@ export const SITE = {
   tagline: "Sotomayor Consulting International | Global Advisory for Assets and Business",
   description: "We help you build, protect, and expand your assets internationally. We offer comprehensive solutions for your business growth.",
   description_short: "We help you build, protect, and expand your assets internationally.",
-  url: "https://sotomayorconsulting.com",
+  url: "https://www.sotomayorconsulting.com",
   author: "Sotomayor Consulting International",
   inLanguage: "en-US"
 };

@@ -1,0 +1,240 @@
+---
+import "../../assets/styles/agendar-asesoria-llc-copy.css";
+import CalendarioAgenda from "@/components/ui/blocks/CalendarioAgenda.astro";
+
+const tickerItems = [
+  "Crecer sin la estructura correcta puede generar bloqueos, costos y problemas de cumplimiento",
+  "Prepara tu negocio para operar en EE. UU. con una estructura diseñada a tu medida",
+  "LLC + EIN + banco + impuestos + Stripe + documentos",
+  "Planes según tus necesidades",
+  "Devolución del importe si no podemos prestar el servicio acordado",
+  "Agenda tu asesoría gratuita",
+];
+
+const title = "Sesión Estratégica: Tu Empresa en EE. UU";
+const heading = "Elige la fecha y la hora de tu reunión";
+const calendarUrl = "https://zcal.co/t/agendar-asesoria-llc/60min";
+const wrap = "mx-auto w-[min(720px,100%_-_var(--gutter)*2)]";
+---
+
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth motion-reduce:scroll-auto">
+<head>
+<script is:inline>document.documentElement.classList.add('js')</script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Agenda tu asesoría | Sotomayor Consulting International</title>
+<meta name="description" content="Elige fecha y hora para tu asesoría gratuita por Zoom con Sotomayor Consulting: revisamos tu caso y te decimos qué necesitas para tu LLC en EE. UU." />
+<meta name="robots" content="noindex,nofollow" />
+
+<link rel="preconnect" href="https://www.googletagmanager.com" />
+<link rel="preconnect" href="https://analytics.tiktok.com" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="preconnect" href="https://zcal.co" />
+<link rel="preload" as="image" href="/images/logos/logo_azul_horizontal-trim-368.png" imagesrcset="/images/logos/logo_azul_horizontal-trim-368.png 368w, /images/logos/logo_azul_horizontal-trim-552.png 552w" imagesizes="(max-width: 430px) 151px, 177px" fetchpriority="high" />
+
+<link rel="icon" type="image/png" href="https://sotomayorconsulting.com/wp-content/uploads/2026/06/Recurso-6.png" />
+<link rel="apple-touch-icon" href="https://sotomayorconsulting.com/wp-content/uploads/2026/06/Recurso-6.png" />
+<meta name="theme-color" content="#0d2636" />
+
+<script is:inline>
+  window.SCI_TRACKING_CONFIG = {
+    page_name: "agendar_asesoria_llc_calendar",
+    page_category: "llc_booking_page",
+    tiktok_pixel_id: "D5KFDEBC77U6BL6T7LDG",
+    gtm_id: "GTM-TNRQGDM"
+  };
+</script>
+
+<!-- Google Tag Manager -->
+<script is:inline>
+  (function(w,d,s,l,i){
+    w[l]=w[l]||[];
+    w[l].push({'gtm.start': new Date().getTime(), event:'gtm.js', page_name:'agendar_asesoria_llc_calendar', page_category:'llc_booking_page'});
+    var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),
+    dl=l!='dataLayer'?'&l='+l:'';
+    j.async=true;
+    j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;
+    f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-TNRQGDM');
+</script>
+<!-- End Google Tag Manager -->
+
+<!-- TikTok Pixel Code -->
+<script is:inline>
+  !function (w, d, t) {
+    var qa = new URLSearchParams(w.location.search || "");
+    if (qa.get("qa") === "1" && qa.get("no_pixels") === "1") return;
+    if (!/(^|\.)sotomayorconsulting\.com$/i.test(w.location.hostname)) return; // guard: pixeles solo en produccion
+    w.TiktokAnalyticsObject=t;
+    var ttq=w[t]=w[t]||[];
+    ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"];
+    ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)));};};
+    for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);
+    ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e;};
+    ttq.load=function(e,n){
+      var i="https://analytics.tiktok.com/i18n/pixel/events.js";
+      ttq._i=ttq._i||{};ttq._i[e]=[];ttq._i[e]._u=i;
+      ttq._t=ttq._t||{};ttq._t[e]=+new Date;
+      ttq._o=ttq._o||{};ttq._o[e]=n||{};
+      var o=document.createElement("script");o.type="text/javascript";o.async=true;o.src=i+"?sdkid="+e+"&lib="+t;
+      var a=document.getElementsByTagName("script")[0];a.parentNode.insertBefore(o,a);
+    };
+    ttq.load('D5KFDEBC77U6BL6T7LDG');
+    ttq.page();
+  }(window, document, 'ttq');
+</script>
+<!-- End TikTok Pixel Code -->
+
+</head>
+<body class="m-0 flex min-h-dvh flex-col bg-mist font-body text-[16px] leading-[1.6] text-ink antialiased [text-rendering:optimizeLegibility]">
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TNRQGDM" height="0" width="0" style="display:none;visibility:hidden" title="gtm"></iframe></noscript>
+
+<div id="top-chrome" class="sticky top-0 z-60">
+  <header class="relative bg-[#0d2636] after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-gold">
+    <div class:list={[wrap, "flex flex-col items-center justify-center gap-[5px] py-[11px]"]}>
+      <a href="https://www.sotomayorconsulting.com/" aria-label="Sotomayor Consulting International">
+        <img class="h-[40px] w-auto [@media(max-width:430px)]:h-[34px]" src="/images/logos/logo_azul_horizontal-trim-368.png" srcset="/images/logos/logo_azul_horizontal-trim-368.png 368w, /images/logos/logo_azul_horizontal-trim-552.png 552w" sizes="(max-width: 430px) 151px, 177px" alt="Sotomayor Consulting International" width="731" height="165" fetchpriority="high" decoding="async" />
+      </a>
+      <p class="m-0 mt-[2px] text-center font-display text-[.74rem] font-semibold tracking-[.02em] text-gold min-[768px]:text-[.8rem]">{heading}</p>
+    </div>
+  </header>
+
+  <div class="group overflow-hidden bg-[#faf3e4] [border-bottom:1px_solid_#e9ddc3]" aria-label="Por qué agendar con Sotomayor Consulting">
+    <div class="flex w-max motion-safe:animate-ticker group-[:hover]:[animation-play-state:paused]">
+      {[false, true].map((duplicate) => (
+        <div
+          class:list={["flex flex-none items-center py-[8px] whitespace-nowrap", { "motion-reduce:hidden": duplicate }]}
+          aria-hidden={duplicate ? "true" : undefined}
+        >
+          {tickerItems.map((item) => (
+            <span class="px-[14px] font-display text-[.78rem] font-semibold tracking-[.01em] text-navy-800">{item}<span class="ml-[14px] text-gold">→</span></span>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+</div>
+
+<main id="agendar" class="flex flex-1 items-start justify-center px-(--gutter) py-[clamp(20px,4vw,40px)]">
+  <div class="book w-full max-w-[640px] overflow-hidden rounded-[20px] bg-white shadow-calendar">
+    <h1 class="sr-only">{heading}</h1>
+    <div id="cal-frame" class="@container bg-white">
+      <div id="cal-crop" class="cal-crop">
+        <CalendarioAgenda {title} headingLevel="h1" keepColumns />
+      </div>
+    </div>
+    <p class="px-[18px] py-[14px] text-center text-[.85rem] text-muted [border-top:1px_solid_#e2e8ef]">¿No carga? <a id="cal-open" class="font-bold text-navy-800 underline decoration-gold underline-offset-[3px]" href={calendarUrl} target="_blank" rel="noopener">Abre el calendario en una pestaña nueva</a>.</p>
+  </div>
+</main>
+
+<footer class="bg-navy-900 py-[clamp(28px,4vw,40px)] text-[.84rem] text-[rgb(255_255_255_/_0.7)]">
+  <div class:list={[wrap, "grid justify-items-center gap-[14px] text-center"]}>
+    <img class="h-[30px] w-auto" src="https://sotomayorconsulting.com/wp-content/uploads/2026/06/Recurso-7.png" alt="Sotomayor Consulting International" width="180" height="34" />
+    <p class="max-w-[60ch] text-[.76rem] text-[rgb(255_255_255_/_0.46)]">
+      Sotomayor Consulting International no es un banco, entidad financiera ni presta servicios de crédito directo. Somos una empresa de consultoría que brinda asesoría y acompañamiento en constitución de empresas, apertura de cuentas, trámites y servicios tecnológicos.
+    </p>
+    <div class="flex flex-wrap justify-center gap-[16px]">
+      <a class="[&:hover]:text-white" href="https://www.sotomayorconsulting.com/politica-de-privacidad/" target="_blank" rel="noopener">Privacidad</a>
+      <a class="[&:hover]:text-white" href="https://www.sotomayorconsulting.com/terminos-de-servicio/" target="_blank" rel="noopener">Términos</a>
+      <span>© 2026 Sotomayor Consulting International</span>
+    </div>
+  </div>
+</footer>
+
+<script is:inline>
+  (function () {
+    /* ---------- el iframe crece de alto según el paso de Zcal (calendario → horas → formulario) ---------- */
+    // Mismo detector que gracias-por-tu-registro/reserva-pendiente (historial de la pestaña), pero aquí solo
+    // controla el ALTO del iframe — no hay recorte que quitar, así que no hace falta la rama especial de móvil.
+    var calCrop = document.getElementById('cal-crop');
+    var zcalFrameEl = document.getElementById('zcalFrame');
+    var stepWatchStarted = false;
+    var scrolledToGrid = false;
+
+    if (calCrop && zcalFrameEl) {
+      var HISTORY_CAP = 50;
+
+      var setCalStep = function (step) {
+        var current = calCrop.getAttribute('data-step');
+        if (current === 'form' || current === step) return;
+        calCrop.setAttribute('data-step', step);
+      };
+
+      // Avances de historial hasta el formulario. Con el iframe ancho (medido 2026-10-23: 600 y 640 px) Zcal pone
+      // las horas al lado del calendario: elegir la fecha no suma historial y el primer avance ya es el formulario.
+      // Con 560 px o menos las horas son una vista aparte (fecha → horas → formulario = 2 avances). El corte real de
+      // Zcal está entre 561 y 599 px; si ahí todavía apila, el paso de horas solo queda más alto, sin ocultar nada.
+      var advancesToForm = function () {
+        return zcalFrameEl.getBoundingClientRect().width > 560 ? 1 : 2;
+      };
+
+      var startZcalStepWatch = function () {
+        if (stepWatchStarted) return;
+        stepWatchStarted = true;
+        var lastLen = window.history.length;
+        if (lastLen >= HISTORY_CAP - 2) { calCrop.setAttribute('data-step', 'form'); return; }
+        var lastHash = window.location.hash;
+        var advances = 0;
+        var stepTimer = window.setInterval(function () {
+          var len = window.history.length;
+          var hash = window.location.hash;
+          if (hash !== lastHash) { lastHash = hash; lastLen = len; return; }
+          if (len > lastLen) {
+            advances += len - lastLen;
+            var done = advances >= advancesToForm() || len >= HISTORY_CAP;
+            setCalStep(done ? 'form' : 'times');
+            if (done) window.clearInterval(stepTimer);
+          }
+          lastLen = len;
+        }, 150);
+      };
+
+      if (window.visualViewport) {
+        var baseViewportHeight = window.visualViewport.height;
+        window.visualViewport.addEventListener('resize', function () {
+          var height = window.visualViewport.height;
+          if (height > baseViewportHeight) baseViewportHeight = height;
+          if (baseViewportHeight - height > 150 && document.activeElement === zcalFrameEl) setCalStep('form');
+        });
+      }
+
+      /* ---------- scroll único al cargar: lleva la cuadrícula de fechas justo debajo del chrome fijo ---------- */
+      // Zcal solo muestra su propio encabezado (avatar, equipo, título, duración) en la vista inicial del
+      // calendario; su alto ya está medido para el resto del embudo (305/273/300 px según ancho del iframe —
+      // ver BITACORA 3.6/3.7). No se recorta (nada queda oculto de forma permanente): solo se desplaza la
+      // página una vez para que el usuario aterrice viendo los días, no el encabezado de Zcal.
+      var scrollToDateGrid = function () {
+        if (scrolledToGrid || window.scrollY > 40) return; // si el usuario ya scrolleó, no le quitamos el control
+        scrolledToGrid = true;
+        var chrome = document.getElementById('top-chrome');
+        var frame = document.getElementById('cal-frame');
+        if (!chrome || !frame) return;
+        var frameBox = frame.getBoundingClientRect();
+        var estimate = frameBox.width < 440 ? 305 : frameBox.width < 600 ? 273 : 300; // medida real de otras landings (BITACORA 3.6/3.7); el alto exacto de Zcal varía un poco entre cargas, por eso el clamp de abajo
+        var gridTop = frameBox.top + estimate;
+        var delta = gridTop - chrome.getBoundingClientRect().bottom;
+        // El alto real del encabezado de Zcal varía un poco entre cargas (estimate es aproximado): se limita el
+        // scroll para que, aunque se calcule de más, nunca deje menos de ~420px de calendario visible (evita
+        // aterrizar vacío, pasado el calendario, como pasó al probar con un estimate mayor).
+        delta = Math.min(delta, frameBox.height - 420);
+        if (delta > 4) window.scrollBy({ top: delta, left: 0, behavior: "auto" });
+      };
+
+      zcalFrameEl.addEventListener('load', function () {
+        window.setTimeout(function () {
+          startZcalStepWatch();
+          scrollToDateGrid();
+        }, 2000);
+      });
+    }
+
+    if (window.dataLayer) window.dataLayer.push({ event: 'view_agendar_calendar_page' });
+  })();
+</script>
+
+</body>
+</html>

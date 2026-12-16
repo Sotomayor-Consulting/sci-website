@@ -37,7 +37,7 @@ const {
 } = Astro.props;
 
 const currentPath = pagination?.url.current ?? getBlogBasePath(langPrefix);
-const currentUrl = `https://sotomayorconsulting.com${currentPath}`;
+const currentUrl = `https://www.sotomayorconsulting.com${currentPath}`;
 const pageNumbers = pagination
   ? Array.from({ length: pagination.lastPage }, (_, index) => index + 1)
   : [];
@@ -56,7 +56,7 @@ const pageNumbers = pagination
     description: metaDescription,
     isPartOf: {
       "@type": "WebSite",
-      url: "https://sotomayorconsulting.com/inicio",
+      url: "https://www.sotomayorconsulting.com/inicio",
       name: "Sotomayor Consulting",
       description: metaDescription,
     },

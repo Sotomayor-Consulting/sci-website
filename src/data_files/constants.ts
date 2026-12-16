@@ -7,7 +7,7 @@ export const SITE = {
   tagline: "Sotomayor Consulting International | Asesoría Global para Patrimonio y Negocios",
   description: "Expertos en Incorporar LLCs, empresas holding, trusts con miras a formar estructuras societarias eficientes.  Nuestro enfoque es apoyar la expansión internacional de negocios, planificación tributaria internacional y/o planificación patrimonial.",
   description_short: "Expertos en Incorporar LLCs, empresas holding, trusts con miras a formar estructuras societarias eficientes",
-  url: "https://sotomayorconsulting.com",
+  url: "https://www.sotomayorconsulting.com",
   author: "Sotomayor Consulting International",
   inLanguage: "es-EC"
 };

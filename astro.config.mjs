@@ -10,7 +10,7 @@ import icon from "astro-icon";
 // https://astro.build/config
 export default defineConfig({
   // https://docs.astro.build/en/guides/images/#authorizing-remote-images
-  site: "https://sotomayorconsulting.com",
+  site: "https://www.sotomayorconsulting.com",
   base: "/",
   image: {
     domains: ["images.unsplash.com"],
