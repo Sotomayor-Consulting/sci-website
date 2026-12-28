@@ -488,6 +488,18 @@
 
     /* ---------- filtro: solo quien ya factura ve el calendario ---------- */
     var ZCAL_URL = 'https://zcal.co/t/agendar-asesoria-llc/60min?embed=1&utm_source=ready_for_meeting&utm_medium=landing&utm_campaign=booking_page&utm_content=zcal_embed';
+    // Si el enlace del correo o WhatsApp trae utm_* (Odoo las añade), reemplazan a las de la página: así la reserva dice qué mensaje la trajo.
+    // Solo se reenvían las utm_*: nunca datos personales de la URL.
+    var conUtm = function (base) {
+      var url = new URL(base);
+      new URLSearchParams(window.location.search).forEach(function (v, k) {
+        if (/^utm_[a-z]+$/.test(k)) url.searchParams.set(k, v);
+      });
+      return url.toString();
+    };
+    ZCAL_URL = conUtm(ZCAL_URL);
+    var calOpen = document.getElementById('cal-open');
+    calOpen.href = conUtm(calOpen.href);
     var NO_FACTURA = 'Aún no factura';
     var pasos = { llc: 'llc-titulo', filtro: 'filtro-titulo', guia: 'guia-titulo', calendario: 'cal-titulo' };
 

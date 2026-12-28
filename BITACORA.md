@@ -409,6 +409,12 @@ El usuario pasó una pieza publicitaria (imagen) con el mensaje que quiere en el
 - **Medición conservada:** `page_name: ready_for_meeting_booking_page`, `sci_ready_for_meeting_booking_page_view`, `sci_zcal_iframe_loaded`, `sci_cta_calendar_fallback`, `agenda_filtro_*`, `ViewContent` de TikTok y las `utm_*` fijas hacia Zcal.
 - **Medición que desaparece con sus botones:** `sci_cta_header_calendar`, `sci_cta_hero_calendar`, `sci_cta_sticky_calendar_mobile`, `sci_cta_popup_calendar`, `sci_cta_popup_whatsapp` y `sci_help_popup_shown`. Los de calendario disparaban `Contact` de TikTok: desde esta página ese evento solo sale ya del enlace «Abre el calendario en una pestaña nueva», así que **bajará el volumen de `Contact`**. El píxel ahora solo carga en `sotomayorconsulting.com`, como en `agendar-asesoria-llc`.
 
+### 3.23 `reserva-pendiente` conserva las `utm_*` del enlace (2026-12-28)
+
+- **Problema:** la página enviaba a Zcal unas `utm_*` fijas y descartaba las del enlace, así que no se sabía qué correo o WhatsApp de Odoo trajo cada reserva.
+- **Cambio:** `conUtm()` reemplaza las fijas por las que traiga la URL, en el iframe y en el enlace alternativo. Sin `utm_*` en la URL quedan las de siempre. Solo pasan claves `utm_*`: nunca correo, teléfono ni otros datos. Mismo criterio que `agendar-asesoria-llc`.
+- **Fuera de git (Odoo):** el botón de agenda del correo inicial (`mail.template` 127) ya no abre Zcal directo: va a `/agendar-asesoria-llc/` con sus mismas `utm_*`. **Pendiente:** los botones de WhatsApp de la campaña de marketing 9 siguen sin UTM; hacen falta copias de sus plantillas con botón «Tracked».
+
 ---
 
 ## 4. Infraestructura fuera de git (la parte crítica)
