@@ -417,6 +417,15 @@ El usuario pasó una pieza publicitaria (imagen) con el mensaje que quiere en el
 
 ---
 
+### 3.24 Trustpilot en `agendar-asesoria-llc` y `reserva-pendiente` (2026-12-28)
+
+- **Pedido del usuario:** quitar «Con tus respuestas vemos si te conviene ahora.» y mostrar Trustpilot con su logo, sus colores y la calificación real.
+- **Qué hay:** enlace `.trustpilot` bajo el texto de la primera pregunta, con el logo blanco y las estrellas oficiales servidos desde `public/images/trustpilot/` (copiados de `cdn.trustpilot.net/brand-assets`, sin scripts de terceros).
+- **La cifra está escrita a mano:** 4,4 (14 opiniones), leída en `es.trustpilot.com/review/sotomayorconsulting.com` el 2026-12-28. Si cambia, actualizar las dos páginas (texto y `aria-label`) y, si cambia la media estrella, el archivo `stars-*.svg`.
+- **Pendiente:** el resto del sitio todavía dice 4,3 (`diagnostico-llc`, `diagnostico-llc-b`, `leads-landing/*`, `gracias-por-tu-registro`).
+
+---
+
 ## 4. Infraestructura fuera de git (la parte crítica)
 
 ### 4.1 Supabase (proyecto `vzrrjkdhqqkxjedeukml`)

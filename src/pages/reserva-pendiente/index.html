@@ -162,6 +162,11 @@
   .intro h1{margin:14px auto 0;font-family:var(--font-display);font-weight:700;font-size:clamp(1.36rem,6.5vw,2.2rem);line-height:1.2;letter-spacing:-.02em;text-wrap:balance}
   .intro-txt p{max-width:34ch;margin:10px auto 0;color:rgba(255,255,255,.86);font-size:.98rem;line-height:1.5;text-wrap:pretty}
   @media (min-width:700px){ .intro-txt p{max-width:48ch} }
+  .trustpilot{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;margin-top:6px;color:#fff;font-weight:600;font-size:.95rem;line-height:1;text-decoration:none;white-space:nowrap}
+  .trustpilot img{flex:none}
+  .trustpilot img:first-child{margin-top:-5px}
+  .trustpilot:hover span{text-decoration:underline;text-underline-offset:3px}
+  .trustpilot:focus-visible{outline-color:#fff}
   body:not([data-paso="llc"]) .intro{padding-block:16px}
   body:not([data-paso="llc"]) .intro-txt{display:none}
 
@@ -270,7 +275,13 @@
   <p class="etiqueta"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="#d6a144"/><path d="M12 6.8V12l3.4 2" fill="none" stroke="#0e2438" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Agenda pendiente</p>
   <div class="intro-txt">
     <h1>Responde dos preguntas<br />y elige tu horario</h1>
-    <p>Reunión gratuita de 60 minutos por Zoom. Con tus respuestas vemos si te conviene ahora.</p>
+    <p>Reunión gratuita de 60 minutos por Zoom.</p>
+    <!-- Calificación escrita a mano: 4,4 leída en Trustpilot el 2026-12-28. Si cambia, actualizar aquí, en la página gemela y el archivo de estrellas. -->
+    <a class="trustpilot" href="https://es.trustpilot.com/review/sotomayorconsulting.com" target="_blank" rel="noopener" aria-label="Trustpilot: 4,4 de 5. Ver opiniones en una pestaña nueva">
+      <img src="/images/trustpilot/logo-white.svg" alt="" width="94" height="23" />
+      <img src="/images/trustpilot/stars-4.5.svg" alt="" width="107" height="20" />
+      <span>4,4 de 5</span>
+    </a>
   </div>
 </div>
 
