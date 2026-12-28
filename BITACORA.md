@@ -422,7 +422,7 @@ El usuario pasó una pieza publicitaria (imagen) con el mensaje que quiere en el
 - **Pedido del usuario:** quitar «Con tus respuestas vemos si te conviene ahora.» y mostrar Trustpilot con su logo, sus colores y la calificación real.
 - **Qué hay:** enlace `.trustpilot` bajo el texto de la primera pregunta, con el logo blanco y las estrellas oficiales servidos desde `public/images/trustpilot/` (copiados de `cdn.trustpilot.net/brand-assets`, sin scripts de terceros).
 - **La cifra está escrita a mano:** 4,4 (14 opiniones), leída en `es.trustpilot.com/review/sotomayorconsulting.com` el 2026-12-28. Si cambia, actualizar las dos páginas (texto y `aria-label`) y, si cambia la media estrella, el archivo `stars-*.svg`.
-- **Pendiente:** el resto del sitio todavía dice 4,3 (`diagnostico-llc`, `diagnostico-llc-b`, `leads-landing/*`, `gracias-por-tu-registro`).
+- **Resto del sitio, el mismo día:** se pasó de 4,3 a 4,4 en `diagnostico-llc`, `diagnostico-llc-b`, `leads-landing/abrir-llc-primera-vez`, `leads-landing/corregir-llc-existente`, `leads-landing/asesoria-llc-usa-diagnostico-agenda` y `gracias-por-tu-registro`. Si la nota cambia, buscar `4,4` y `4.4` junto a `/5`, `/ 5` y `de 5` en `src/pages`.
 
 ---
 
