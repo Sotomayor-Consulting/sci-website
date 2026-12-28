@@ -335,33 +335,16 @@
   .book-cal .cal-fallback{font-size:.85rem;color:var(--muted);text-align:center;padding:14px 18px;border-top:1px solid var(--line)}
   .book-cal .cal-fallback a{color:var(--navy-800);font-weight:700;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}
 
-  /* Recorte del encabezado interno de Zcal (avatar, nombre, título y duración): el iframe es de otro
-     dominio y no se puede editar. --crop = alto del encabezado de Zcal + 20 px de margen; --view = alto visible.
-     Medidas según el ancho del iframe: <440px el encabezado termina a 305, 440-599px a 273, >=600px a 300. */
-  .cal-frame{container-type:inline-size;background:#fff;border-top:1px solid var(--line)}
-  .cal-crop{--crop:325px;--view:480px;position:relative;height:var(--view);overflow:hidden;background:#fff}
-  .cal-crop iframe{display:block;width:100%;height:calc(var(--view) + var(--crop));margin-top:calc(var(--crop) * -1);border:0}
-  @container (min-width:440px){ .cal-crop{--crop:293px} }
-  @container (min-width:600px){ .cal-crop{--crop:320px} }
-  /* Tras elegir fecha, Zcal muestra horas y formulario: se quita el recorte (esas vistas empiezan arriba del todo) y el
-     iframe crece hasta el alto real de la vista para que no haya scroll interno ni campos cortados por abajo.
-     Alturas medidas (px): horas ≈ 520 con 4 franjas; formulario móvil 892 (1011 con errores) y en ancho ≥ 600 px 1055
-     (1173 con errores; Zcal añade el avatar encima). data-step="form" es también el valor seguro cuando no se puede
-     saber el paso (historial saturado, teclado abierto). */
-  .cal-crop[data-step]{--crop:0px;--view:1080px}
-  .cal-crop[data-step="times"]{--view:760px}
-  @container (min-width:600px){
-    .cal-crop[data-step]{--view:1240px}
-    .cal-crop[data-step="times"]{--view:820px}
-  }
-  /* MÓVIL Y TÁCTIL: nunca se recorta. El recorte solo es seguro si se sabe en qué paso está Zcal, y esa señal (history.length
-     del iframe) no es fiable en teléfonos: si falla, el recorte tapa las horas o los primeros campos y la reserva es imposible.
-     Sin recorte se ve la cabecera de Zcal en el primer paso (cuesta estética) pero todo el proceso queda siempre visible.
-     Alto base 1040 px (formulario 892 px sin errores, 1011 con ellos); con el paso "form" detectado sube a 1080 px (1011 con errores). */
-  @media (pointer:coarse), (max-width:767px){
-    .cal-crop, .cal-crop[data-step]{--crop:0px;--view:1040px}
-    .cal-crop[data-step="form"]{--view:1080px}
-    @container (min-width:600px){ .cal-crop[data-step="form"]{--view:1240px} }
+  /* Alto y recorte del iframe de Zcal (otro dominio, no se puede editar). seguirAlturaZcal() (al final del archivo) pone en
+     --alto la altura que informa Zcal y en data-step la vista. 1060 px es el alto mientras no informa: sin recorte y
+     con sitio para el formulario entero, así que nada queda tapado si deja de avisar. */
+  .cal-frame{background:#fff;border-top:1px solid var(--line)}
+  .cal-crop{--crop:0px;--alto:1060px;height:calc(var(--alto) - var(--crop));overflow:hidden;background:#fff}
+  .cal-crop iframe{display:block;width:100%;height:1060px;margin-top:calc(var(--crop) * -1);border:0}
+  /* Solo escritorio con ratón y solo en la vista de calendario: se oculta el encabezado de Zcal (avatar, nombre, título y
+     duración), que termina a 300 px con el iframe de 600 px o más. En móvil y táctil no se recorta nunca. */
+  @media (pointer:fine) and (min-width:768px){
+    .cal-crop[data-step="calendario"]{--crop:320px}
   }
 
   /* ============================ PARTNERS AUTHORITY ============================ */
@@ -1345,71 +1328,102 @@
 
       sotoInitCalendarVisibilityTracking();
 
-      /* ---------- recorte del encabezado de Zcal ---------- */
-      // Zcal (otro dominio) no avisa de sus cambios de vista, pero cada avance (fecha → horas → formulario) suma una
-      // entrada al historial de la pestaña; las flechas de mes no. Mientras solo se ve el calendario inicial se recorta
-      // su encabezado; al avanzar se muestra completo porque esas vistas empiezan arriba del todo.
+      // ---------- altura y recorte del calendario de Zcal ----------
+      // Zcal incluye el lado interno de iframe-resizer (el de su embed.js oficial; solo con embed=1 en la URL): emite "Ready",
+      // se le responde una vez y desde ahí informa su altura real en cada cambio. Mismo mecanismo que /agendar-asesoria-llc/.
+      // Mientras no haya respuesta no se recorta nada; el recorte (CSS, solo escritorio) exige data-step="calendario".
+      // Esta función es idéntica en reserva-pendiente y gracias-por-tu-registro: cambiarla en las dos. Ver BITACORA 3.21.
+      function seguirAlturaZcal(recorte, marco) {
+        var ZCAL = "https://zcal.co";
+        var MINIMO = 544; // mínimo del embed.js de Zcal
+        var alturasCalendario = []; // alturas ya vistas con el calendario a la vista
+        var avances = 0; // cambios de vista desde el calendario (horas, formulario)
+        var altoPrevio = 0;
+        var ultimoCambio = 0;
+        var sondeo = null;
+
+        // Con 600 px o más, Zcal muestra las horas al lado del calendario y estira esa vista hasta llenar el iframe.
+        function dosColumnas() { return marco.clientWidth >= 600; }
+
+        function saludar() {
+          marco.contentWindow.postMessage("[iFrameSizer]zcalFrame:8:false:false:32:true:true:null:taggedElement:null:null:0:false:child:scroll:false", ZCAL);
+        }
+
+        // Cada vista empieza arriba del iframe: si quedó fuera de la pantalla, se lleva ahí.
+        function subir() {
+          var top = recorte.getBoundingClientRect().top;
+          if (top < 0 || top > window.innerHeight * 0.4) recorte.scrollIntoView({ behavior: "instant", block: "start" });
+        }
+
+        window.addEventListener("message", function (e) {
+          if (e.origin !== ZCAL || e.source !== marco.contentWindow || typeof e.data !== "string") return;
+          if (e.data === "[iFrameResizerChild]Ready") {
+            alturasCalendario = [];
+            avances = altoPrevio = 0;
+            marco.style.height = MINIMO + "px"; // bajo, para que el calendario informe su alto real y no el del iframe
+            saludar();
+            return;
+          }
+          var m = /^\[iFrameSizer\]zcalFrame:([\d.]+):[\d.]+:(\w+)/.exec(e.data);
+          if (!m || Number(m[1]) < 200) return;
+          var alto = Math.max(Math.ceil(Number(m[1])), MINIMO);
+          var sondeaba = sondeo !== null;
+          if (alto === altoPrevio && !sondeaba) return;
+          window.clearTimeout(sondeo);
+          sondeo = null;
+
+          var salto = Math.abs(alto - altoPrevio);
+          var enUso = document.activeElement === marco;
+          var girada = m[2] === "resize" && !sondeaba; // cambió el ancho de la ventana, no la vista
+          altoPrevio = alto;
+          ultimoCambio = Date.now();
+
+          // 950: el formulario a dos columnas mide 1057 o más; Zcal puede abrir directo en él si guardó un borrador.
+          if (!avances && (!enUso || girada) && alto < 950) alturasCalendario = [alto];
+          // A dos columnas, elegir el día solo suma unos píxeles (768 → 779) y el encabezado sigue arriba.
+          else if (!avances && dosColumnas() && Math.abs(alto - alturasCalendario[0]) < 100) alturasCalendario.push(alto);
+          var enCalendario = alturasCalendario.indexOf(alto) !== -1;
+
+          marco.style.height = alto + "px";
+          recorte.style.setProperty("--alto", alto + "px");
+          recorte.setAttribute("data-step", enCalendario ? "calendario" : "abierto");
+
+          if (enCalendario) {
+            if (avances) subir(); // volvió con «Atrás»
+            avances = 0;
+            return;
+          }
+          if (girada) return;
+          avances += 1;
+          // Los avisos de error del formulario (saltos de 24 a 119 px) no deben mover a la persona.
+          if (enUso && (avances === 1 || (avances === 2 && !dosColumnas()) || salto > 150)) subir();
+        });
+
+        // A dos columnas, al volver del formulario el calendario se estira hasta el alto del iframe y Zcal no avisa. Cuando el
+        // historial crece sin aviso de altura, se baja el iframe un momento para que informe su alto real. Si el historial no
+        // crece (tope de 50 entradas), solo queda el encabezado de Zcal a la vista: nunca se tapa nada.
+        var historial = window.history.length;
+        window.setInterval(function () {
+          var crecio = window.history.length > historial;
+          historial = window.history.length;
+          if (!crecio || !avances || !dosColumnas() || document.activeElement !== marco) return;
+          window.setTimeout(function () {
+            if (sondeo !== null || Date.now() - ultimoCambio < 600) return;
+            marco.style.height = MINIMO + "px";
+            sondeo = window.setTimeout(function () {
+              sondeo = null;
+              marco.style.height = altoPrevio + "px";
+            }, 600);
+          }, 300);
+        }, 200);
+
+        // Por si «Ready» llegó antes que este script (el iframe puede venir ya en el HTML).
+        window.addEventListener("load", function () { if (!altoPrevio && marco.src) saludar(); });
+      }
+
       var calCrop = document.querySelector('.cal-crop');
       var zcalFrameEl = document.getElementById('zcalFrame');
-      if (calCrop && zcalFrameEl) {
-        // Zcal (otro dominio) no avisa de sus cambios de vista, pero cada avance (fecha → horas → formulario) suma una
-        // entrada al historial de la pestaña; las flechas de mes no. Mientras solo se ve el calendario inicial se recorta
-        // su encabezado. Al avanzar se quita el recorte (esas vistas empiezan arriba del todo) y el iframe crece hasta el
-        // alto de la vista: 'times' tras el primer avance y 'form' tras el segundo. Si no se puede saber el paso se
-        // elige 'form': mostrar de más solo cuesta estética, mientras que dejar el recorte tapa campos. El historial se
-        // satura en 50 entradas (deja de crecer y el detector queda ciego), por eso no se recorta cuando está cerca del
-        // tope; además, con el teclado abierto y el foco en el iframe el usuario está en el formulario.
-        var HISTORY_CAP = 50;
-        var stepWatchStarted = false;
-
-        var setCalStep = function (step) {
-          var current = calCrop.getAttribute('data-step');
-          if (current === 'form' || current === step) return;
-          calCrop.setAttribute('data-step', step);
-          // La vista nueva empieza arriba del iframe: se lleva la tarjeta al inicio de la pantalla si quedó fuera.
-          window.requestAnimationFrame(function () {
-            var card = document.getElementById('agendar');
-            if (!card) return;
-            var top = card.getBoundingClientRect().top;
-            if (top < 0 || top > (window.innerHeight || 1) * 0.4) {
-              card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-            }
-          });
-        };
-
-        var startZcalStepWatch = function () {
-          if (stepWatchStarted) return;
-          stepWatchStarted = true;
-          var lastLen = window.history.length;
-          if (lastLen >= HISTORY_CAP - 2) { calCrop.setAttribute('data-step', 'form'); return; } // sin margen para ver los dos avances
-          var lastHash = window.location.hash;
-          var advances = 0;
-          var stepTimer = window.setInterval(function () {
-            var len = window.history.length;
-            var hash = window.location.hash;
-            if (hash !== lastHash) { lastHash = hash; lastLen = len; return; } // navegación propia de la página
-            if (len > lastLen) {
-              advances += len - lastLen;
-              var done = advances >= 2 || len >= HISTORY_CAP;
-              setCalStep(done ? 'form' : 'times');
-              if (done) window.clearInterval(stepTimer);
-            }
-            lastLen = len;
-          }, 150);
-        };
-        // margen para que terminen las redirecciones internas de Zcal antes de tomar el historial de referencia
-        zcalFrameEl.addEventListener('load', function () { window.setTimeout(startZcalStepWatch, 1500); });
-
-        // Teclado abierto con el foco en el iframe = el usuario está escribiendo en el formulario.
-        if (window.visualViewport) {
-          var baseViewportHeight = window.visualViewport.height;
-          window.visualViewport.addEventListener('resize', function () {
-            var height = window.visualViewport.height;
-            if (height > baseViewportHeight) baseViewportHeight = height;
-            if (baseViewportHeight - height > 150 && document.activeElement === zcalFrameEl) setCalStep('form');
-          });
-        }
-      }
+      if (calCrop && zcalFrameEl) seguirAlturaZcal(calCrop, zcalFrameEl);
 
       /* ---------- sticky bar: aparece solo cuando NO hay otro CTA a la vista (hero, CTAs de sección o formulario) ---------- */
       // Un solo CTA activo a la vez: si el usuario ya ve un botón "#agendar" (o el formulario), la barra fija se esconde.
