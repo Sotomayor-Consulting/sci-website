@@ -264,20 +264,57 @@
           aria-label="Calendario de reserva"
         >
           <div class="calendar-head">
-            <h2 class="calendar-title">
-              Selecciona el horario que mejor te acomode
+            <h2 class="calendar-title" id="agenda-titulo" tabindex="-1">
+              ¿Cuánto facturó tu negocio en los últimos 12 meses?
             </h2>
-            <p class="calendar-sub">
-              Elige día y hora. La zona horaria se ajusta a la tuya.
+            <p class="calendar-sub" id="agenda-sub">
+              Cuenta solo las ventas que ya hiciste, en cualquier país. No incluyas proyecciones.
             </p>
           </div>
+
+          <!-- Filtro de facturación (2026-12-28): misma regla y mismos textos que /agendar-asesoria-llc/. Solo reserva quien
+               ya factura. Las respuestas no viajan a Zcal: quedan en el dataLayer. Estilos aquí y no en styles.css para que
+               la caché de 4 h de esa hoja no muestre el filtro sin estilo. -->
+          <style>
+            #calendario [hidden] { display: none !important; }
+            #agenda-titulo:focus { outline: none; }
+            .filtro { display: grid; gap: 10px; padding: 20px clamp(18px, 4vw, 34px) 30px; }
+            .filtro-opt { min-height: 50px; padding: 12px 16px; border: 1.5px solid #e2e8ef; border-radius: 12px; background: #fff; color: #20303f; font-size: 1rem; font-weight: 600; line-height: 1.35; text-align: left; cursor: pointer; transition: border-color .15s, background-color .15s; }
+            .filtro-opt:hover { border-color: #d6a144; background: #fdf9f0; }
+            .filtro-opt:focus-visible, .filtro-cta:focus-visible, .filtro-volver:focus-visible { outline: 2.5px solid #2a5580; outline-offset: 3px; }
+            .filtro p { margin: 0; color: #586b7b; line-height: 1.6; }
+            .filtro-cta { display: flex; align-items: center; justify-content: center; min-height: 52px; margin-top: 10px; padding: 12px 20px; border-radius: 12px; background: #d6a144; color: #0a1a2a; font-weight: 700; text-align: center; }
+            .filtro-cta:hover { background: #e0b05c; }
+            .filtro-volver { min-height: 44px; color: #0e2438; font-size: .92rem; font-weight: 600; text-decoration: underline; text-decoration-color: #d6a144; text-underline-offset: 3px; cursor: pointer; }
+          </style>
+          <div class="filtro" id="paso-filtro" role="group" aria-labelledby="agenda-titulo">
+              <button type="button" class="filtro-opt" data-rango="Aún no factura">Aún no factura</button>
+              <button type="button" class="filtro-opt" data-rango="Menos de $10.000 USD">Menos de $10.000 USD</button>
+              <button type="button" class="filtro-opt" data-rango="Entre $10.000 y $50.000 USD">Entre $10.000 y $50.000 USD</button>
+              <button type="button" class="filtro-opt" data-rango="Entre $50.001 y $100.000 USD">Entre $50.001 y $100.000 USD</button>
+              <button type="button" class="filtro-opt" data-rango="Entre $100.001 y $500.000 USD">Entre $100.001 y $500.000 USD</button>
+              <button type="button" class="filtro-opt" data-rango="Entre $500.001 y $1.000.000 USD">Entre $500.001 y $1.000.000 USD</button>
+              <button type="button" class="filtro-opt" data-rango="Más de $1.000.000 USD">Más de $1.000.000 USD</button>
+          </div>
+          <div class="filtro" id="paso-llc" role="group" aria-labelledby="agenda-titulo" hidden>
+              <button type="button" class="filtro-opt" data-llc="si">Sí, ya tengo una LLC</button>
+              <button type="button" class="filtro-opt" data-llc="no">Todavía no</button>
+              <button type="button" class="filtro-volver">Volver a la pregunta anterior</button>
+          </div>
+          <div class="filtro" id="paso-guia" hidden>
+            <p>En la guía verás cuándo conviene abrir una LLC en Estados Unidos y qué revisar antes de dar el paso. Cuando tengas tus primeras ventas, vuelve a esta página y elige tu horario.</p>
+            <a class="filtro-cta" href="/guia-llc-estados-unidos/">Ver la guía gratuita</a>
+            <button type="button" class="filtro-volver">Cambiar mi respuesta</button>
+          </div>
+
+          <div id="paso-calendario" hidden>
 
           <!-- El iframe de Zcal es de otro dominio (no se puede editar su HTML): se recorta su encabezado interno con un contenedor y un desplazamiento negativo -->
           <div class="agenda-viewport">
             <div class="agenda-crop">
               <iframe
                 class="agenda-frame"
-                src="https://zcal.co/t/agendar-asesoria-llc/60min?utm_source=ready_for_meeting&utm_medium=landing&utm_campaign=booking_page&utm_content=zcal_embed"
+                data-src="https://zcal.co/t/agendar-asesoria-llc/60min?utm_source=ready_for_meeting&utm_medium=landing&utm_campaign=booking_page&utm_content=zcal_embed"
                 title="Calendario para reservar asesoría estratégica de LLC"
                 loading="eager"
                 allow="camera; microphone; fullscreen; payment"
@@ -299,6 +336,7 @@
                 abre la agenda en una nueva pestaña
               </a>.
             </p>
+          </div>
           </div>
         </section>
 
@@ -674,6 +712,7 @@
 
         if (agendaFrame) {
           agendaFrame.addEventListener("load", function () {
+            if (!agendaFrame.getAttribute("src")) return; // about:blank antes de responder el filtro
             dispatchSciEvent("zcal_iframe_loaded", {
               event_label: "Zcal iframe cargado",
               iframe_src: agendaFrame.getAttribute("src")
@@ -683,6 +722,44 @@
             window.setTimeout(startZcalStepWatch, 1500);
           });
         }
+
+        // Filtro: solo quien ya factura ve el calendario; el iframe no se carga hasta entonces.
+        var pasosAgenda = {
+          filtro: ["¿Cuánto facturó tu negocio en los últimos 12 meses?", "Cuenta solo las ventas que ya hiciste, en cualquier país. No incluyas proyecciones."],
+          llc: ["¿Ya tienes una LLC en Estados Unidos?", "Después eliges la fecha y la hora de tu reunión."],
+          guia: ["Empieza por la guía para crear tu LLC", "Esta asesoría es para negocios que ya facturan."],
+          calendario: ["Selecciona el horario que mejor te acomode", "Elige día y hora. La zona horaria se ajusta a la tuya."]
+        };
+
+        function mostrarPasoAgenda(paso) {
+          Object.keys(pasosAgenda).forEach(function (k) {
+            document.getElementById("paso-" + k).hidden = k !== paso;
+          });
+          var titulo = document.getElementById("agenda-titulo");
+          titulo.textContent = pasosAgenda[paso][0];
+          document.getElementById("agenda-sub").textContent = pasosAgenda[paso][1];
+          document.getElementById("calendario").scrollIntoView({ block: "start" });
+          titulo.focus({ preventScroll: true });
+        }
+
+        document.querySelectorAll(".filtro-opt[data-rango]").forEach(function (boton) {
+          boton.addEventListener("click", function () {
+            var rango = boton.getAttribute("data-rango");
+            var califica = rango !== "Aún no factura";
+            pushDataLayer("agenda_filtro_facturacion", { facturacion: rango, califica: califica });
+            mostrarPasoAgenda(califica ? "llc" : "guia");
+          });
+        });
+        document.querySelectorAll(".filtro-opt[data-llc]").forEach(function (boton) {
+          boton.addEventListener("click", function () {
+            pushDataLayer("agenda_filtro_llc", { tiene_llc: boton.getAttribute("data-llc") === "si" });
+            mostrarPasoAgenda("calendario");
+            agendaFrame.src = agendaFrame.getAttribute("data-src");
+          });
+        });
+        document.querySelectorAll(".filtro-volver").forEach(function (boton) {
+          boton.addEventListener("click", function () { mostrarPasoAgenda("filtro"); });
+        });
 
         // Cabecera fija: el CTA aparece solo al pasar el CTA del hero (evita dos CTA a la vez)
         var siteHeader = document.getElementById("site-header");

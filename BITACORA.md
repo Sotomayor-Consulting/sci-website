@@ -3,7 +3,7 @@
 **Lectura obligatoria para cualquier agente (Claude u otro) que trabaje en este repo.**
 Antes de tocar código del embudo `diagnostico-llc` (landings, `functions/api/diagnostico-*`, Supabase, Odoo o n8n), leer completo este documento. Ignorarlo lleva a repetir bugs ya corregidos o a romper piezas que viven fuera de git (Supabase, Odoo, n8n) y que este documento es la única fuente que las describe.
 
-Última actualización: 2026-12-08.
+Última actualización: 2026-12-28.
 
 ---
 
@@ -364,6 +364,21 @@ El usuario pasó una pieza publicitaria (imagen) con el mensaje que quiere en el
 - El calendario del mes empieza centrado y sin fecha preseleccionada. Al elegir un día se revela la columna de horarios (debajo del mes en móvil); al elegir una hora se cargan las preguntas del evento desde `/api/questions` y se renderizan en el orden de Calnode dentro de la misma tarjeta.
 - La selección de una hora sustituye el calendario por el formulario. «Confirmar agenda» envía los datos de contacto, las respuestas y la hora original con su zona a `/api/booking`, con idempotencia por horario durante la sesión. Un `409` devuelve al selector y recarga la disponibilidad; el éxito sustituye el formulario por la confirmación.
 - La página usa el bloque reutilizable `src/components/ui/blocks/CalendarioAgenda.astro`. Cada instancia tiene su propio estado y acepta un `slug` de Calnode. El formulario y sus preguntas se revelan con Tailwind y el campo de WhatsApp ofrece los prefijos de Ecuador, Estados Unidos y México con sus banderas.
+
+---
+
+### 3.20 Filtro de facturación antes del calendario (2026-12-28)
+
+- **Regla del negocio (usuario, 2026-12-28):** solo reserva quien ya factura, sea cual sea el monto. «Aún no factura» va a `/guia-llc-estados-unidos/`, con la opción «Cambiar mi respuesta».
+- **Motivo:** una parte importante de las reservas venía de personas que aún no facturan, y Zcal preguntaba la facturación sin filtrar.
+- **Dónde:** `agendar-asesoria-llc` (destino del formulario nativo de TikTok) y `reserva-pendiente` (destino de los 24 mensajes de seguimiento de Odoo). El CTA final de `guia-llc-estados-unidos` ya no abre Zcal directo: va a `/agendar-asesoria-llc/` con sus mismas `utm_*`, que esa página reenvía a Zcal.
+- **Cómo:** el iframe de Zcal no se carga hasta que la respuesta califica. Las dos preguntas son «¿Ya tienes una LLC en Estados Unidos?» y «¿Cuánto facturó tu negocio en los últimos 12 meses?».
+- **Cambio en Zcal (usuario, 2026-12-28, fuera del repo):** se quitaron del formulario de Zcal las preguntas de etapa y de facturación, para no preguntar dos veces. Quedan, en este orden: teléfono (`a0`), «¿Qué necesitas resolver en esta asesoría?» (`a1`) y el compromiso de asistencia (`a2`). **No precargar `a1`/`a2` con las respuestas del filtro**: caerían en «¿Qué necesitas resolver?». Consecuencia: LLC y facturación ya no llegan a n8n ni a Odoo; solo quedan en `dataLayer`.
+- **n8n lee por posición:** en el flujo 01, `Cliente_pregunta` (posición 1) pasa de la etapa a lo que la persona necesita resolver, y `meeting_topic` (posición 2) pasa de la facturación al texto del compromiso. Ese texto supera la regla de rechazo, así que las reservas siguen aprobándose, pero la regla ya no evalúa una respuesta útil: pendiente leer «¿Qué necesitas resolver?» por título.
+- **Rediseño de la pantalla de preguntas en `agendar-asesoria-llc` (mismo día):** el formulario 6.4 de TikTok termina con «Elige el horario que mejor te acomode… para reservar tu reunión», así que abrir con una pregunta de dinero rompía la promesa. Ahora: portada «Responde dos preguntas y elige tu horario» (reunión gratuita, 60 min, Zoom), indicador «1 Tu negocio · 2 Elige fecha y hora» en lugar del mensaje dorado, primero la pregunta fácil (LLC) y después la sensible (facturación), rangos abreviados en pantalla (`data-rango` conserva los textos históricos de Zcal para poder comparar), opción marcada 220 ms antes de avanzar y botón «Atrás». La cinta animada se ve en todas las pantallas (decisión del usuario). `body[data-paso]` controla qué se ve. En `reserva-pendiente` el orden sigue siendo facturación → LLC.
+- **Nuevo detector de pasos, solo en `agendar-asesoria-llc`:** corrige la afirmación de 3.6 de que «Zcal no envía `postMessage`». Zcal incluye el lado interno de iframe-resizer (lo usa su `embed.js` oficial): emite `[iFrameResizerChild]Ready` y, si la página le responde con el mensaje de inicio, informa la altura real en cada cambio. El detector por `history.length` fallaba en una pestaña recién abierta, que es como llega el tráfico de TikTok: al elegir el día el historial no crecía, en móvil quedaban tapadas las horas de la mañana y en escritorio se cortaba el formulario. Ahora el iframe toma la altura exacta (móvil: calendario 801, horas 597, formulario 867; escritorio: 850 y 1057) y la página sube al cambiar de vista, también con «Atrás», pero no por los avisos de error. Si Zcal dejara de avisar, el iframe se queda en 850 px con desplazamiento interno. **Pendiente:** `reserva-pendiente` y `gracias-por-tu-registro` siguen con el detector antiguo.
+- **Medición:** evento `agenda_filtro_llc` (`tiene_llc`) y evento `agenda_filtro_facturacion` en `dataLayer` (`facturacion`, `califica`). En la prueba local se vio que GTM ya intenta enviar `agenda_filtro_llc` a Google Analytics por el servidor de etiquetas; falta confirmar que lleguen también sus parámetros.
+- **Sin filtro todavía:** `gracias-por-tu-registro`, `agendar-asesoria-llc-b`, `agendar-asesoria-llc-copy`, `diagnostico-llc` (A y B, con su propio quiz), los popups y las páginas de servicios que enlazan directo a Zcal. Desde el cambio en Zcal, quien entra por ahí ya no declara su facturación en ningún lado.
 
 ---
 
