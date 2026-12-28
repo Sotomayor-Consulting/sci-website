@@ -433,18 +433,13 @@ html {
   }
 }
 
-/* Recorte del encabezado interno de Zcal (avatar, nombre, título y duración).
-   --crop = alto del encabezado de Zcal + 20 px de margen; --view = alto visible del calendario.
-   Medidas según el ancho del iframe: <440px 305, 440-599px 273, >=600px 300 (px donde termina el encabezado). */
-.agenda-viewport {
-  container-type: inline-size;
-}
-
+/* Alto y recorte del iframe de Zcal (otro dominio, no se puede editar). seguirAlturaZcal() (index.html) pone en --alto la
+   altura que informa Zcal y en data-step la vista. 1060 px es el alto mientras no informa: sin recorte y
+   con sitio para el formulario entero, así que nada queda tapado si deja de avisar. */
 .agenda-crop {
-  --crop: 325px;
-  --view: 480px;
-  position: relative;
-  height: var(--view);
+  --crop: 0px;
+  --alto: 1060px;
+  height: calc(var(--alto) - var(--crop));
   overflow: hidden;
   background: #fff;
 }
@@ -452,47 +447,17 @@ html {
 .agenda-frame {
   display: block;
   width: 100%;
-  height: calc(var(--view) + var(--crop));
+  height: 1060px;
   margin-top: calc(var(--crop) * -1);
   border: 0;
   background: #fff;
 }
 
-@container (min-width: 440px) {
-  .agenda-crop {
-    --crop: 293px;
-    --view: 480px;
-  }
-}
-
-@container (min-width: 600px) {
-  .agenda-crop {
+/* Solo escritorio con ratón y solo en la vista de calendario: se oculta el encabezado de Zcal (avatar, nombre, título y
+   duración), que termina a 300 px con el iframe de 600 px o más. En móvil y táctil no se recorta nunca. */
+@media (pointer: fine) and (min-width: 768px) {
+  .agenda-crop[data-step="calendario"] {
     --crop: 320px;
-    --view: 480px;
-  }
-}
-
-/* Tras elegir fecha, Zcal muestra horas y formulario: se quita el recorte (esas vistas empiezan arriba del todo) y el
-   iframe crece hasta el alto real de la vista, para que no haya scroll interno ni campos cortados por abajo.
-   Alturas medidas (px): horas ≈ 520 con 4 franjas; formulario móvil 892 (1011 con errores de validación) y en ancho
-   ≥ 600 px 1055 (1173 con errores; Zcal añade el avatar encima). data-step="form" es también el valor seguro cuando no
-   se puede saber el paso (historial saturado, teclado abierto). */
-.agenda-crop[data-step] {
-  --crop: 0px;
-  --view: 1080px;
-}
-
-.agenda-crop[data-step="times"] {
-  --view: 760px;
-}
-
-@container (min-width: 600px) {
-  .agenda-crop[data-step] {
-    --view: 1240px;
-  }
-
-  .agenda-crop[data-step="times"] {
-    --view: 820px;
   }
 }
 
@@ -503,28 +468,6 @@ html {
     margin-inline: -1rem;
     border-inline: 0;
     border-radius: 0;
-  }
-}
-
-/* MÓVIL Y TÁCTIL: nunca se recorta. El recorte solo es seguro si se sabe en qué paso está Zcal, y esa señal (history.length
-   del iframe) no es fiable en teléfonos: si falla, el recorte tapa las horas o los primeros campos y la reserva es imposible.
-   Sin recorte se ve la cabecera de Zcal en el primer paso (cuesta estética) pero todo el proceso queda siempre visible.
-   Alto base 1040 px (formulario 892 px sin errores, 1011 con ellos); con el paso "form" detectado sube a 1080 px (1011 con errores). */
-@media (pointer: coarse), (max-width: 767px) {
-  .agenda-crop,
-  .agenda-crop[data-step] {
-    --crop: 0px;
-    --view: 1040px;
-  }
-
-  .agenda-crop[data-step="form"] {
-    --view: 1080px;
-  }
-
-  @container (min-width: 600px) {
-    .agenda-crop[data-step="form"] {
-      --view: 1240px;
-    }
   }
 }
 
