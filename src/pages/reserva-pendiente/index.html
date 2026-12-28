@@ -58,7 +58,9 @@
     dl=l!='dataLayer'?'&l='+l:'';
     j.async=true;
     j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;
-    f.parentNode.insertBefore(j,f);
+    // Se descarga tras el load: con todo lo que trae, bloqueaba el teléfono mientras la persona responde. dataLayer guarda lo anterior.
+    if(d.readyState==='complete')f.parentNode.insertBefore(j,f);
+    else w.addEventListener('load',function(){f.parentNode.insertBefore(j,f);});
   })(window,document,'script','dataLayer','GTM-TNRQGDM');
 </script>
 <!-- End Google Tag Manager -->
@@ -382,9 +384,18 @@
       medir('cta_calendar_fallback', { event_label: 'Abrir calendario en nueva pestaña', link_url: this.href, link_text: this.textContent.trim() });
       medirTikTok('Contact', 'agenda-asesoria-llc', 'Agenda asesoría estratégica LLC');
     });
+    // Zcal se precarga oculto desde la primera pregunta: solo cuenta como cargado cuando la persona ya lo ve.
+    var zcalCargado = false;
+    var zcalMedido = false;
+    var medirZcal = function () {
+      if (!zcalCargado || zcalMedido || document.body.getAttribute('data-paso') !== 'calendario') return;
+      zcalMedido = true;
+      medir('zcal_iframe_loaded', { event_label: 'Zcal iframe cargado', iframe_src: zcalFrameEl.getAttribute('src') });
+    };
     zcalFrameEl.addEventListener('load', function () {
       if (!zcalFrameEl.getAttribute('src')) return; // about:blank antes de responder el filtro
-      medir('zcal_iframe_loaded', { event_label: 'Zcal iframe cargado', iframe_src: zcalFrameEl.getAttribute('src') });
+      zcalCargado = true;
+      medirZcal();
     });
 
     // ---------- altura y recorte del calendario de Zcal ----------
@@ -544,6 +555,7 @@
     alElegir('.opt[data-llc]', function (boton) {
       if (window.dataLayer) window.dataLayer.push({ event: 'agenda_filtro_llc', tiene_llc: boton.getAttribute('data-llc') === 'si' });
       mostrar('filtro');
+      if (!zcalFrameEl.getAttribute('src')) zcalFrameEl.src = ZCAL_URL; // Zcal pesa 1,5 MB: baja mientras responde la segunda pregunta
     });
     alElegir('.opt[data-rango]', function (boton) {
       var rango = boton.getAttribute('data-rango');
@@ -551,7 +563,7 @@
       if (window.dataLayer) window.dataLayer.push({ event: 'agenda_filtro_facturacion', facturacion: rango, califica: califica });
       if (!califica) { mostrar('guia'); return; }
       mostrar('calendario');
-      zcalFrameEl.src = ZCAL_URL;
+      medirZcal();
     });
     document.querySelectorAll('[data-ir]').forEach(function (boton) {
       boton.addEventListener('click', function () { mostrar(boton.getAttribute('data-ir')); });
