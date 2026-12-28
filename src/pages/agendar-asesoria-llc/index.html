@@ -88,7 +88,9 @@
     dl=l!='dataLayer'?'&l='+l:'';
     j.async=true;
     j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;
-    f.parentNode.insertBefore(j,f);
+    // Se descarga tras el load: con todo lo que trae, bloqueaba el teléfono mientras la persona responde. dataLayer guarda lo anterior.
+    if(d.readyState==='complete')f.parentNode.insertBefore(j,f);
+    else w.addEventListener('load',function(){f.parentNode.insertBefore(j,f);});
   })(window,document,'script','dataLayer','GTM-TNRQGDM');
 </script>
 <!-- End Google Tag Manager -->
@@ -440,13 +442,18 @@
         if (delta > 4) window.scrollBy({ top: delta, left: 0, behavior: "auto" });
       };
 
-      var watchZcalLoad = function () {
-        zcalFrameEl.addEventListener('load', function () {
-          window.setTimeout(function () {
-            scrollToDateGrid();
-          }, 2000);
-        });
+      // Zcal se precarga oculto desde la primera pregunta: el scroll espera a que cargue y a que la persona ya lo vea.
+      var zcalCargado = false;
+      var irALasFechas = function (espera) {
+        window.setTimeout(function () {
+          if (zcalCargado && document.body.getAttribute('data-paso') === 'calendario') scrollToDateGrid();
+        }, espera);
       };
+      zcalFrameEl.addEventListener('load', function () {
+        if (!zcalFrameEl.getAttribute('src')) return; // about:blank
+        zcalCargado = true;
+        irALasFechas(2000);
+      });
     }
 
     /* ---------- filtro: solo quien ya factura ve el calendario ---------- */
@@ -494,6 +501,7 @@
     alElegir('.opt[data-llc]', function (boton) {
       if (window.dataLayer) window.dataLayer.push({ event: 'agenda_filtro_llc', tiene_llc: boton.getAttribute('data-llc') === 'si' });
       mostrar('filtro');
+      if (!zcalFrameEl.getAttribute('src')) zcalFrameEl.src = zcalUrl(true); // Zcal pesa 1,5 MB: baja mientras responde la segunda pregunta
     });
     alElegir('.opt[data-rango]', function (boton) {
       var rango = boton.getAttribute('data-rango');
@@ -502,8 +510,7 @@
       if (!califica) { mostrar('guia'); return; }
       document.getElementById('cal-open').href = zcalUrl(false);
       mostrar('calendario');
-      watchZcalLoad();
-      zcalFrameEl.src = zcalUrl(true);
+      irALasFechas(600);
     });
     document.querySelectorAll('[data-ir]').forEach(function (boton) {
       boton.addEventListener('click', function () { mostrar(boton.getAttribute('data-ir')); });

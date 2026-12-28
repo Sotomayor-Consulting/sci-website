@@ -426,6 +426,17 @@ El usuario pasó una pieza publicitaria (imagen) con el mensaje que quiere en el
 
 ---
 
+### 3.25 Carga más rápida del calendario en `agendar-asesoria-llc` y `reserva-pendiente` (2026-12-28)
+
+- **Problema:** Zcal descarga 1,5 MB y solo empezaba al responder la segunda pregunta. Google Tag Manager arrastra además los scripts de Google y Facebook y competía con la página desde el inicio.
+- **Calendario:** el `src` del iframe se pone al responder la primera pregunta, con `#paso-calendario` todavía oculto. Al mostrarse, Zcal vuelve a informar su altura y funcionan igual el alto, el recorte y el scroll al mes. `seguirAlturaZcal()` (3.21) no cambió. Quien no factura también descarga el calendario, aunque no lo vea.
+- **Google Tag Manager:** se inserta después del `load`. `dataLayer` existe desde el principio, así que los eventos anteriores se conservan y se procesan al llegar GTM. Quien se va antes del `load` no queda registrado en Google. El píxel de TikTok no cambió.
+- **Medición:** `sci_zcal_iframe_loaded` sigue contando solo cuando la persona ve el calendario, no durante la precarga.
+- **Antes y después** (móvil simulado, 4G lenta, CPU 4x, 4 s para leer la segunda pregunta, mediana de 3): de la segunda respuesta al calendario visible, `agendar-asesoria-llc` 24,1 → 18,4 s y `reserva-pendiente` 24,8 → 18,7 s. La primera pantalla no cambia (unos 2,3 s). El bloqueo del teléfono en los primeros 8 s baja en `agendar-asesoria-llc` (2,3 → 0,8 s); en `reserva-pendiente` la diferencia no es concluyente.
+- **Sin probar:** teléfono físico, Safari y el navegador interno de WhatsApp.
+
+---
+
 ## 4. Infraestructura fuera de git (la parte crítica)
 
 ### 4.1 Supabase (proyecto `vzrrjkdhqqkxjedeukml`)
