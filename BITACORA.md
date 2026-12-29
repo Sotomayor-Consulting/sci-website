@@ -3,7 +3,7 @@
 **Lectura obligatoria para cualquier agente (Claude u otro) que trabaje en este repo.**
 Antes de tocar código del embudo `diagnostico-llc` (landings, `functions/api/diagnostico-*`, Supabase, Odoo o n8n), leer completo este documento. Ignorarlo lleva a repetir bugs ya corregidos o a romper piezas que viven fuera de git (Supabase, Odoo, n8n) y que este documento es la única fuente que las describe.
 
-Última actualización: 2026-12-08.
+Última actualización: 2026-12-29.
 
 ---
 
@@ -430,6 +430,14 @@ Si un lead de diagnóstico no recibe el correo o el WhatsApp esperado, revisar e
 6. Para el email de `ready_for_meeting`: ¿la campaña 9 está `running`? ¿el lead no tiene ya `x_studio_fecha_agenda_dt`/`x_studio_link_agenda` (eso lo saca del dominio)?
 
 ---
+
+### 4.5 Revisión web (2026-12-29)
+
+Producción entrega CSP Report-Only. Se alineó `public/_headers` para evitar activar el bloqueo en Pages y se corrigió hreflang a `pt` en Meta y sitemap conservando `/pr/`. Compilación local: 163 páginas. Sin despliegue ni cambios en Cloudflare. Antes del bloqueo: ajustar reglas, recibir reportes y probar formularios, agenda y medición. Dos previews redirigieron a producción (301); autenticación y eliminación del Worker sin acreditar.
+
+Se agregó `report-uri /api/csp-report` (POST `application/csp-report`, máximo 16 KiB) y permisos iniciales para GTM, Web3Forms y Zcal en observación. La Function registra directiva y origen bloqueado en logs de Pages. Los reportes son datos no autenticados. Pendiente: verificar recepción real, configurar retención y límites de tráfico en Cloudflare, revisar scripts inline y dependencias de medición. No se activó bloqueo.
+
+Calnode: `embed.js` realiza peticiones directas desde el navegador, incluidas reservas. Se añadió `https://calnode.sotomayorconsulting.com` a `script-src`, `connect-src` y `frame-src` en Report-Only para el widget, el popup y los iframes. Se conserva Zcal para páginas anteriores. Pendiente validar las variantes en navegador tras publicar.
 
 ## 5. Pendientes conocidos al cierre de esta bitácora (2026-09-16)
 

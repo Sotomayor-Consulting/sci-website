@@ -27,7 +27,7 @@ export default defineConfig({
         locales: {
           en: "en", // The `defaultLocale` value must present in `locales` keys
           es: "es",
-          pr: "pr",
+          pr: "pt",
         },
       },
     }),
