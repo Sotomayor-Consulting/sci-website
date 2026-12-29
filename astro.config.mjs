@@ -6,6 +6,7 @@ import starlight from "@astrojs/starlight";
 import pagefind from "astro-pagefind";
 import mdx from "@astrojs/mdx";
 import icon from "astro-icon";
+import cspScripts from "./scripts/csp-scripts.mjs";
 
 // https://astro.build/config
 export default defineConfig({
@@ -114,6 +115,7 @@ export default defineConfig({
         },
       ],
     }),
+    cspScripts,
     compressor({
       gzip: false,
       brotli: true,
