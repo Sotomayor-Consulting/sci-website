@@ -3,7 +3,7 @@
 **Lectura obligatoria para cualquier agente (Claude u otro) que trabaje en este repo.**
 Antes de tocar código del embudo `diagnostico-llc` (landings, `functions/api/diagnostico-*`, Supabase, Odoo o n8n), leer completo este documento. Ignorarlo lleva a repetir bugs ya corregidos o a romper piezas que viven fuera de git (Supabase, Odoo, n8n) y que este documento es la única fuente que las describe.
 
-Última actualización: 2026-12-29.
+Última actualización: 2026-12-28.
 
 ---
 
@@ -179,6 +179,8 @@ Todo lo siguiente se hizo directamente contra Supabase/Odoo/n8n vía API, **no e
 
 ### 3.6 Landing `reserva-pendiente` (PR #75, 2026-09-20)
 
+> **Diseño sustituido el 2026-12-28 (ver 3.22).** El hero, el popup de ayuda, el CTA fijo y las hojas `styles.css`/`tailwind.css` que se describen aquí ya no existen.
+
 Página donde el lead que ya completó el registro elige horario en Zcal (`https://zcal.co/t/agendar-asesoria-llc/60min`). No pertenece al pipeline `diagnostico-llc` ni escribe en Supabase/Odoo/n8n: todo vive en este repo.
 
 **Cómo se sirve (trampa habitual):**
@@ -194,6 +196,8 @@ Página donde el lead que ya completó el registro elige horario en Zcal (`https
 - CTA fijo de móvil: solo aparece con scroll mientras no se ven ni el CTA del hero ni el calendario, y solo en móvil (`md:hidden`).
 
 **Tracking:** GTM y TikTok Pixel no cambian. Eventos nuevos: `cta_hero_calendar`, `cta_popup_calendar`, `cta_popup_whatsapp` y `help_popup_shown`. Los que contienen "calendar" disparan también `Contact` de TikTok (lógica preexistente del script).
+
+> **Sustituido el 2026-12-28 (ver 3.21).** Lo que sigue sobre `history.length`, alturas fijas por paso y «Zcal no envía `postMessage`» es histórico; ya no describe el código.
 
 **Recorte del encabezado de Zcal (parte frágil):** el iframe es de otro dominio (no se puede inyectar HTML/CSS y no hay opción oficial: `embed=1&embedType=iframe` sigue mostrando el encabezado). Se oculta el encabezado interno (avatar, nombre, título del evento, duración) con `.agenda-viewport` (container query) › `.agenda-crop` (`overflow:hidden`) › iframe con `margin-top` negativo:
 
@@ -215,7 +219,7 @@ Página de "registro completado" que muestra el calendario de Zcal (`https://zca
 - **Hero** con la estructura dictada por el usuario, en este orden: etiqueta "✓ Registro completado" › preheadline "Da el siguiente paso" (dentro del `<h1>`, con un ": " solo para lectores de pantalla) › headline "Incorpora tu LLC / o ponla en orden" (2ª línea dorada, peso 500) › propuesta de valor corta (2–3 líneas) › tres indicadores con iconos lineales (Estructura · Banca · Cumplimiento) › CTA "Agenda tu asesoría gratuita →" › confianza "Por Zoom · En español". "Gratuita" aparece **una sola vez** en el hero (a propósito: menos redundancia = más exclusividad). Se quitaron los logos de Mercury/Relay del hero porque la franja "Partners oficiales" queda justo debajo.
 - **Nav**: header azul sólido `#0d2636` con `logo_azul_horizontal` (`public/images/logos/`, 320/640/853 px, borde azul sólido; mismos archivos que el PR #75). El azul del header debe coincidir con el del PNG o se ve un recuadro. El CTA dorado del header sigue apareciendo solo al pasar el CTA del hero.
 - **Tarjeta del calendario**: blanca, flotante (máx. 640 px, solape ~28–44 px sobre el hero, ≥54 px de separación bajo el contenido del hero, sombra suave). Se eliminó la insignia "Asesoría gratuita · por Zoom" y el subtítulo largo sobre nombre/correo/WhatsApp; queda "Elige tu horario / Elige el día y la hora.".
-- **Recorte del encabezado de Zcal** (avatar, nombre del equipo, título del evento, duración): mismo mecanismo y **misma regla que en `reserva-pendiente` (ver 3.6)**: solo en escritorio con mouse; en móvil/táctil no se recorta nunca (`.cal-crop`, alto base 1040 px, `data-step="form"` 1080/1240 px) y por debajo de 360 px la tarjeta `.book` va de borde a borde para que Zcal reciba ≥ 300 px. Medidas del recorte de escritorio según el ancho del iframe: < 440 px el encabezado termina en 305 px → 325; 440–599 px → 273 → 293; ≥ 600 px → 300 → 320 (alto 480 px). La cabecera de esta página es `position:sticky` (72/84 px): `html{scroll-padding-top:calc(var(--header-h) + 12px)}` y, en móvil, `.header.is-away` (JS en el scroll) la **esconde mientras la tarjeta del calendario pasa bajo ella**, para que nunca tape las horas ni los campos del formulario cuando el navegador enfoca uno. Logo del nav +10 % (50.8 px en móvil, 55.7 px en escritorio).
+- **Recorte del encabezado de Zcal** (*detector y alturas sustituidos el 2026-12-28, ver 3.21*) (avatar, nombre del equipo, título del evento, duración): mismo mecanismo y **misma regla que en `reserva-pendiente` (ver 3.6)**: solo en escritorio con mouse; en móvil/táctil no se recorta nunca (`.cal-crop`, alto base 1040 px, `data-step="form"` 1080/1240 px) y por debajo de 360 px la tarjeta `.book` va de borde a borde para que Zcal reciba ≥ 300 px. Medidas del recorte de escritorio según el ancho del iframe: < 440 px el encabezado termina en 305 px → 325; 440–599 px → 273 → 293; ≥ 600 px → 300 → 320 (alto 480 px). La cabecera de esta página es `position:sticky` (72/84 px): `html{scroll-padding-top:calc(var(--header-h) + 12px)}` y, en móvil, `.header.is-away` (JS en el scroll) la **esconde mientras la tarjeta del calendario pasa bajo ella**, para que nunca tape las horas ni los campos del formulario cuando el navegador enfoca uno. Logo del nav +10 % (50.8 px en móvil, 55.7 px en escritorio).
 - **Script**: `sotoScrollToCalendar` ahora usa `block:'start'` (antes `'center'`) para que la tarjeta quede bajo el header con las fechas a la vista; el `scroll-margin-top` sigue la altura del header (`--header-h`: 72 px móvil, 84 px escritorio). El tracking (`data-cta`, `data-scroll-calendar`, `data-track-schedule`, GTM/TikTok/Meta/CAPI) no cambió.
 
 **Hallazgos de la auditoría del 2026-09-20 que este PR NO corrige** (para próximos pasos): ver "Pendientes" (sección 5).
@@ -364,6 +368,72 @@ El usuario pasó una pieza publicitaria (imagen) con el mensaje que quiere en el
 - El calendario del mes empieza centrado y sin fecha preseleccionada. Al elegir un día se revela la columna de horarios (debajo del mes en móvil); al elegir una hora se cargan las preguntas del evento desde `/api/questions` y se renderizan en el orden de Calnode dentro de la misma tarjeta.
 - La selección de una hora sustituye el calendario por el formulario. «Confirmar agenda» envía los datos de contacto, las respuestas y la hora original con su zona a `/api/booking`, con idempotencia por horario durante la sesión. Un `409` devuelve al selector y recarga la disponibilidad; el éxito sustituye el formulario por la confirmación.
 - La página usa el bloque reutilizable `src/components/ui/blocks/CalendarioAgenda.astro`. Cada instancia tiene su propio estado y acepta un `slug` de Calnode. El formulario y sus preguntas se revelan con Tailwind y el campo de WhatsApp ofrece los prefijos de Ecuador, Estados Unidos y México con sus banderas.
+
+---
+
+### 3.20 Filtro de facturación antes del calendario (2026-12-28)
+
+- **Regla del negocio (usuario, 2026-12-28):** solo reserva quien ya factura, sea cual sea el monto. «Aún no factura» va a `/guia-llc-estados-unidos/`, con la opción «Cambiar mi respuesta».
+- **Motivo:** una parte importante de las reservas venía de personas que aún no facturan, y Zcal preguntaba la facturación sin filtrar.
+- **Dónde:** `agendar-asesoria-llc` (destino del formulario nativo de TikTok) y `reserva-pendiente` (destino de los 24 mensajes de seguimiento de Odoo). El CTA final de `guia-llc-estados-unidos` ya no abre Zcal directo: va a `/agendar-asesoria-llc/` con sus mismas `utm_*`, que esa página reenvía a Zcal.
+- **Cómo:** el iframe de Zcal no se carga hasta que la respuesta califica. Las dos preguntas son «¿Ya tienes una LLC en Estados Unidos?» y «¿Cuánto facturó tu negocio en los últimos 12 meses?».
+- **Cambio en Zcal (usuario, 2026-12-28, fuera del repo):** se quitaron del formulario de Zcal las preguntas de etapa y de facturación, para no preguntar dos veces. Quedan, en este orden: teléfono (`a0`), «¿Qué necesitas resolver en esta asesoría?» (`a1`) y el compromiso de asistencia (`a2`). **No precargar `a1`/`a2` con las respuestas del filtro**: caerían en «¿Qué necesitas resolver?». Consecuencia: LLC y facturación ya no llegan a n8n ni a Odoo; solo quedan en `dataLayer`.
+- **n8n lee por posición:** en el flujo 01, `Cliente_pregunta` (posición 1) pasa de la etapa a lo que la persona necesita resolver, y `meeting_topic` (posición 2) pasa de la facturación al texto del compromiso. Ese texto supera la regla de rechazo, así que las reservas siguen aprobándose, pero la regla ya no evalúa una respuesta útil: pendiente leer «¿Qué necesitas resolver?» por título.
+- **Rediseño de la pantalla de preguntas en `agendar-asesoria-llc` (mismo día):** el formulario 6.4 de TikTok termina con «Elige el horario que mejor te acomode… para reservar tu reunión», así que abrir con una pregunta de dinero rompía la promesa. Ahora: portada «Responde dos preguntas y elige tu horario» (reunión gratuita, 60 min, Zoom), indicador «1 Tu negocio · 2 Elige fecha y hora» en lugar del mensaje dorado, primero la pregunta fácil (LLC) y después la sensible (facturación), rangos abreviados en pantalla (`data-rango` conserva los textos históricos de Zcal para poder comparar), opción marcada 220 ms antes de avanzar y botón «Atrás». La cinta animada se ve en todas las pantallas (decisión del usuario). `body[data-paso]` controla qué se ve. Desde el mismo día `reserva-pendiente` usa este orden y este diseño (ver 3.22).
+- **Nuevo detector de pasos, solo en `agendar-asesoria-llc`:** corrige la afirmación de 3.6 de que «Zcal no envía `postMessage`». Zcal incluye el lado interno de iframe-resizer (lo usa su `embed.js` oficial): emite `[iFrameResizerChild]Ready` y, si la página le responde con el mensaje de inicio, informa la altura real en cada cambio. El detector por `history.length` fallaba en una pestaña recién abierta, que es como llega el tráfico de TikTok: al elegir el día el historial no crecía, en móvil quedaban tapadas las horas de la mañana y en escritorio se cortaba el formulario. Ahora el iframe toma la altura exacta (móvil: calendario 801, horas 597, formulario 867; escritorio: 850 y 1057) y la página sube al cambiar de vista, también con «Atrás», pero no por los avisos de error. Si Zcal dejara de avisar, el iframe se queda en 850 px con desplazamiento interno. `reserva-pendiente` y `gracias-por-tu-registro` pasaron a este mecanismo el mismo día (ver 3.21).
+- **Medición:** evento `agenda_filtro_llc` (`tiene_llc`) y evento `agenda_filtro_facturacion` en `dataLayer` (`facturacion`, `califica`). En la prueba local se vio que GTM ya intenta enviar `agenda_filtro_llc` a Google Analytics por el servidor de etiquetas; falta confirmar que lleguen también sus parámetros.
+- **Sin filtro todavía:** `gracias-por-tu-registro`, `agendar-asesoria-llc-b`, `agendar-asesoria-llc-copy`, `diagnostico-llc` (A y B, con su propio quiz), los popups y las páginas de servicios que enlazan directo a Zcal. Desde el cambio en Zcal, quien entra por ahí ya no declara su facturación en ningún lado.
+
+---
+
+### 3.21 Altura real de Zcal en `reserva-pendiente` y `gracias-por-tu-registro` (2026-12-28)
+
+- **Fallo reproducido** (Chrome, pestaña nueva abierta desde un enlace, antes del cambio): en escritorio (1280×800), en las dos páginas, elegir el día deja `history.length` en 1 y elegir la hora lo sube a 2. El detector se quedaba en `times` (820 px) con un formulario de 1057 px: el último campo y «Programar Reunión» quedaban fuera de la vista. En móvil (375×640, toques) no se tapaba nada, porque ahí no hay recorte y el alto fijo era 1040/1080 px, pero al volver con «Atrás» la página no subía y las horas quedaban por encima de la pantalla.
+- **Ahora:** la función `seguirAlturaZcal(recorte, marco)`, **idéntica en los dos `index.html`** (cambiarla en ambos), usa el mismo mecanismo que `agendar-asesoria-llc` (3.20): responde a `[iFrameResizerChild]Ready` y aplica la altura que informa Zcal. Escribe `--alto` y `data-step` (`calendario` o `abierto`) en el contenedor; el CSS hace el resto.
+- **`embed=1` es obligatorio.** `reserva-pendiente` cargaba Zcal sin ese parámetro y así Zcal no emite `Ready`. Se añadió a la URL del iframe; las `utm_*` no cambian.
+- **Recorte:** solo escritorio con ratón (`pointer:fine` y ≥768 px) y solo con `data-step="calendario"` (320 px). En móvil y táctil sigue sin recortarse nunca. **Por defecto no se recorta:** si Zcal deja de avisar, el iframe queda en 1060 px, con el formulario entero a la vista (probado bloqueando sus mensajes).
+- **Alturas medidas:** a dos columnas (iframe ≥600 px), calendario 768–805, con día elegido 779–816, formulario 1057–1094. En móvil, calendario 801, horas 544–597 según el día, formulario 867–890. Cada aviso de error suma 24 px y no mueve la página.
+- **«Atrás» en escritorio (trampa):** a dos columnas el calendario se estira hasta llenar el iframe, así que al volver del formulario la altura no cambia y Zcal **no avisa**. Cuando `history.length` crece sin aviso de altura, el iframe baja a 544 px un instante y Zcal informa su alto real. Es el único uso que queda del historial: con el tope de 50 entradas, o con el botón «Atrás» del navegador, solo se queda visible el encabezado de Zcal, sin tapar nada.
+- **Comportamientos propios de Zcal, no corregibles desde aquí:** (1) con un campo obligatorio vacío y enfocado, el primer clic en «Atrás» solo muestra el error, porque el botón se desplaza 24 px; hace falta un segundo clic. (2) Con el iframe a 640 px, tras volver con «Atrás» la columna de horas queda cortada 11 px a la derecha; se reproduce abriendo Zcal solo.
+- **Sin probar:** teléfono físico, Safari y la pantalla de confirmación posterior a reservar (no se envió ninguna reserva).
+- En `reserva-pendiente` el rediseño del mismo día (3.22) mantiene esta función sin cambios.
+
+---
+
+### 3.22 `reserva-pendiente` con el diseño de `agendar-asesoria-llc` (2026-12-28)
+
+- **Pedido del usuario:** mismo diseño que `agendar-asesoria-llc`, diferenciado solo por la etiqueta «Agenda pendiente», y conservando la foto de los edificios de fondo.
+- **Qué hay ahora:** un único `index.html` con CSS propio, copiado de `agendar-asesoria-llc` (cabecera con los dos pasos, cinta, dos preguntas LLC → facturación, calendario, pie). **Un cambio de diseño en una de las dos se replica en la otra.**
+- **Diferencias a propósito:** (1) etiqueta «Agenda pendiente» con reloj dorado, visible en todos los pasos; (2) la foto cubre todo el fondo detrás de la tarjeta, también con el calendario a la vista (`.escena`), mientras que en `agendar-asesoria-llc` es una franja que desaparece; (3) en escritorio se recorta el encabezado de Zcal (3.21) en vez de bajar la página; en móvil se baja hasta el mes, igual que allí.
+- **Se retiró:** hero «LLC + Banca + Cobros» con sus beneficios, «En la asesoría revisamos», garantías, CTA de cabecera y CTA fijo de móvil, y el popup de ayuda con WhatsApp. También `styles.css` y `tailwind.css` de esta página, en `src/` y `public/`: nadie más los usaba.
+- **Medición conservada:** `page_name: ready_for_meeting_booking_page`, `sci_ready_for_meeting_booking_page_view`, `sci_zcal_iframe_loaded`, `sci_cta_calendar_fallback`, `agenda_filtro_*`, `ViewContent` de TikTok y las `utm_*` fijas hacia Zcal.
+- **Medición que desaparece con sus botones:** `sci_cta_header_calendar`, `sci_cta_hero_calendar`, `sci_cta_sticky_calendar_mobile`, `sci_cta_popup_calendar`, `sci_cta_popup_whatsapp` y `sci_help_popup_shown`. Los de calendario disparaban `Contact` de TikTok: desde esta página ese evento solo sale ya del enlace «Abre el calendario en una pestaña nueva», así que **bajará el volumen de `Contact`**. El píxel ahora solo carga en `sotomayorconsulting.com`, como en `agendar-asesoria-llc`.
+
+### 3.23 `reserva-pendiente` conserva las `utm_*` del enlace (2026-12-28)
+
+- **Problema:** la página enviaba a Zcal unas `utm_*` fijas y descartaba las del enlace, así que no se sabía qué correo o WhatsApp de Odoo trajo cada reserva.
+- **Cambio:** `conUtm()` reemplaza las fijas por las que traiga la URL, en el iframe y en el enlace alternativo. Sin `utm_*` en la URL quedan las de siempre. Solo pasan claves `utm_*`: nunca correo, teléfono ni otros datos. Mismo criterio que `agendar-asesoria-llc`.
+- **Fuera de git (Odoo):** el botón de agenda del correo inicial (`mail.template` 127) ya no abre Zcal directo: va a `/agendar-asesoria-llc/` con sus mismas `utm_*`. **Pendiente:** los botones de WhatsApp de la campaña de marketing 9 siguen sin UTM; hacen falta copias de sus plantillas con botón «Tracked».
+
+---
+
+### 3.24 Trustpilot en `agendar-asesoria-llc` y `reserva-pendiente` (2026-12-28)
+
+- **Pedido del usuario:** quitar «Con tus respuestas vemos si te conviene ahora.» y mostrar Trustpilot con su logo, sus colores y la calificación real.
+- **Qué hay:** enlace `.trustpilot` bajo el texto de la primera pregunta, con el logo blanco y las estrellas oficiales servidos desde `public/images/trustpilot/` (copiados de `cdn.trustpilot.net/brand-assets`, sin scripts de terceros).
+- **La cifra está escrita a mano:** 4,4 (14 opiniones), leída en `es.trustpilot.com/review/sotomayorconsulting.com` el 2026-12-28. Si cambia, actualizar las dos páginas (texto y `aria-label`) y, si cambia la media estrella, el archivo `stars-*.svg`.
+- **Resto del sitio, el mismo día:** se pasó de 4,3 a 4,4 en `diagnostico-llc`, `diagnostico-llc-b`, `leads-landing/abrir-llc-primera-vez`, `leads-landing/corregir-llc-existente`, `leads-landing/asesoria-llc-usa-diagnostico-agenda` y `gracias-por-tu-registro`. Si la nota cambia, buscar `4,4` y `4.4` junto a `/5`, `/ 5` y `de 5` en `src/pages`.
+
+---
+
+### 3.25 Carga más rápida del calendario en `agendar-asesoria-llc` y `reserva-pendiente` (2026-12-28)
+
+- **Problema:** Zcal descarga 1,5 MB y solo empezaba al responder la segunda pregunta. Google Tag Manager arrastra además los scripts de Google y Facebook y competía con la página desde el inicio.
+- **Calendario:** el `src` del iframe se pone al responder la primera pregunta, con `#paso-calendario` todavía oculto. Al mostrarse, Zcal vuelve a informar su altura y funcionan igual el alto, el recorte y el scroll al mes. `seguirAlturaZcal()` (3.21) no cambió. Quien no factura también descarga el calendario, aunque no lo vea.
+- **Google Tag Manager:** se inserta después del `load`. `dataLayer` existe desde el principio, así que los eventos anteriores se conservan y se procesan al llegar GTM. Quien se va antes del `load` no queda registrado en Google. El píxel de TikTok no cambió.
+- **Medición:** `sci_zcal_iframe_loaded` sigue contando solo cuando la persona ve el calendario, no durante la precarga.
+- **Antes y después** (móvil simulado, 4G lenta, CPU 4x, 4 s para leer la segunda pregunta, mediana de 3): de la segunda respuesta al calendario visible, `agendar-asesoria-llc` 24,1 → 18,4 s y `reserva-pendiente` 24,8 → 18,7 s. La primera pantalla no cambia (unos 2,3 s). El bloqueo del teléfono en los primeros 8 s baja en `agendar-asesoria-llc` (2,3 → 0,8 s); en `reserva-pendiente` la diferencia no es concluyente.
+- **Sin probar:** teléfono físico, Safari y el navegador interno de WhatsApp.
 
 ---
 

@@ -38,6 +38,18 @@
   encabezado de Zcal (305/273/300 px según el ancho del iframe) para que la
   cuadrícula de fechas quede justo debajo del chrome superior. No se oculta
   nada de forma permanente: el usuario siempre puede volver arriba con scroll.
+
+  FILTRO DE FACTURACIÓN (2026-12-28): dos preguntas antes del calendario.
+  Regla del negocio: solo reserva quien ya factura, sea cual sea el monto;
+  quien aún no factura va a la guía. El iframe de Zcal no se carga hasta que la
+  respuesta califica. Las respuestas NO viajan a Zcal (esas dos preguntas se
+  quitaron de allí el mismo día): solo quedan en el dataLayer.
+  La persona llega del formulario de TikTok, que le acaba de decir "Elige el
+  horario que mejor te acomode": por eso la primera pantalla repite esa promesa,
+  y la pregunta fácil (LLC) va antes que la sensible (facturación).
+  body[data-paso] decide qué se ve.
+
+
   Por eso el iframe aquí NO usa el truco de crop + margin-top negativo de las
   otras landings; solo crece de alto según el paso (calendario → horas →
   formulario), igual que ellas.
@@ -50,6 +62,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet" />
 <link rel="preconnect" href="https://zcal.co" />
+<link rel="preload" as="image" type="image/avif" href="/images/hero/hero-business-m-720.avif" media="(max-width: 700px)" />
 <link rel="preload" as="image" href="/images/logos/logo_azul_horizontal-trim-368.png" imagesrcset="/images/logos/logo_azul_horizontal-trim-368.png 368w, /images/logos/logo_azul_horizontal-trim-552.png 552w" imagesizes="(max-width: 430px) 151px, 177px" fetchpriority="high" />
 
 <link rel="icon" type="image/png" href="https://sotomayorconsulting.com/wp-content/uploads/2026/06/Recurso-6.png" />
@@ -75,7 +88,9 @@
     dl=l!='dataLayer'?'&l='+l:'';
     j.async=true;
     j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;
-    f.parentNode.insertBefore(j,f);
+    // Se descarga tras el load: con todo lo que trae, bloqueaba el teléfono mientras la persona responde. dataLayer guarda lo anterior.
+    if(d.readyState==='complete')f.parentNode.insertBefore(j,f);
+    else w.addEventListener('load',function(){f.parentNode.insertBefore(j,f);});
   })(window,document,'script','dataLayer','GTM-TNRQGDM');
 </script>
 <!-- End Google Tag Manager -->
@@ -143,10 +158,17 @@
   /* El logo manda: mismo tamaño que el resto del embudo (40/34 px), no uno reducido, o pierde peso frente al mensaje. */
   .header .brand img{height:40px;width:auto;display:block}
   @media (max-width:430px){ .header .brand img{height:34px} }
-  /* El mensaje es un "kicker" subordinado al logo: dorado (mismo rol que .hero-kicker en el resto del embudo), más
-     pequeño y más liviano que el blanco del logo, para que no compita por atención en el mismo bloque. */
-  .header-msg{margin:2px 0 0;color:var(--gold-cta);font-family:var(--font-display);font-weight:600;font-size:.74rem;letter-spacing:.02em;text-align:center}
-  @media (min-width:768px){ .header-msg{font-size:.8rem} }
+  /* Dos pasos reales: dejan claro desde el inicio que después de las preguntas viene el calendario. */
+  .pasos{display:flex;align-items:center;gap:10px;margin:3px 0 0;padding:0;list-style:none;font-family:var(--font-display);font-weight:600;font-size:.78rem;color:rgba(255,255,255,.72)}
+  .pasos li{display:flex;align-items:center;gap:7px}
+  .pasos li + li::before{content:"";width:22px;height:1.5px;margin-right:3px;background:rgba(255,255,255,.35)}
+  .pasos .n{display:grid;place-items:center;width:20px;height:20px;border:1.5px solid rgba(255,255,255,.45);border-radius:50%;font-size:.7rem;line-height:1}
+  .pasos .n svg{display:none;width:11px;height:11px}
+  .pasos [aria-current]{color:#fff}
+  .pasos [aria-current] .n{background:var(--gold-cta);border-color:var(--gold-cta);color:var(--navy-900)}
+  body[data-paso="calendario"] .pasos li:first-child .n{border-color:var(--gold-cta);color:var(--gold-cta)}
+  body[data-paso="calendario"] .pasos li:first-child .n svg{display:block}
+  body[data-paso="calendario"] .pasos li:first-child .n span{display:none}
 
   /* Cinta continua: dos copias idénticas del contenido (la 2ª aria-hidden) desplazadas -50% en loop */
   .ticker{overflow:hidden;background:#faf3e4;border-bottom:1px solid #e9ddc3}
@@ -161,25 +183,67 @@
     .ticker-dup{display:none}
   }
 
+  /* ============================ PORTADA: retoma la promesa del formulario de TikTok ============================ */
+  .intro{position:relative;isolation:isolate;overflow:hidden;background:#0d2636;color:#fff;text-align:center;padding:26px var(--gutter) 88px}
+  .intro-bg{position:absolute;inset:0;z-index:-1}
+  .intro-bg img{width:100%;height:100%;object-fit:cover}
+  .intro-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(13,38,54,.9),rgba(13,38,54,.8) 55%,rgba(16,45,69,.94))}
+  .intro h1{margin:0 auto;font-family:var(--font-display);font-weight:700;font-size:clamp(1.36rem,6.5vw,2.2rem);line-height:1.2;letter-spacing:-.02em;text-wrap:balance}
+  .intro p{max-width:34ch;margin:10px auto 0;color:rgba(255,255,255,.86);font-size:.98rem;line-height:1.5;text-wrap:pretty}
+  @media (min-width:700px){ .intro p{max-width:48ch} }
+  .trustpilot{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;margin-top:6px;color:#fff;font-weight:600;font-size:.95rem;line-height:1;text-decoration:none;white-space:nowrap}
+  .trustpilot img{flex:none}
+  .trustpilot img:first-child{margin-top:-5px}
+  .trustpilot:hover span{text-decoration:underline;text-underline-offset:3px}
+  .trustpilot:focus-visible{outline-color:#fff}
+  body[data-paso="filtro"] .intro,body[data-paso="guia"] .intro{height:96px;padding:0}
+  body[data-paso="filtro"] .intro-txt,body[data-paso="guia"] .intro-txt,body[data-paso="calendario"] .intro{display:none}
+
   /* ============================ MAIN: solo la tarjeta del calendario, centrada ============================ */
   main{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:clamp(20px,4vw,40px) var(--gutter)}
 
+  body:not([data-paso="calendario"]) main{position:relative;margin-top:-64px;padding-top:0}
+  body:not([data-paso="calendario"]) .book{max-width:540px}
   .book{
     width:100%;max-width:640px;background:#fff;color:var(--ink);border-radius:20px;overflow:hidden;
     box-shadow:0 0 0 1px rgba(14,36,56,.06), 0 26px 56px -30px rgba(6,18,27,.3), 0 2px 10px rgba(6,18,27,.06);
   }
   @media (max-width:359px){
-    .book{width:100vw;max-width:100vw;margin-left:calc(50% - 50vw);margin-right:0;border-radius:0;box-shadow:none}
+    body[data-paso="calendario"] .book{flex:none;width:100vw;max-width:100vw;margin-inline:calc(50% - 50vw);border-radius:0;box-shadow:none}
   }
 
   /* Sin recorte (ver comentario arriba del <head>): el iframe solo crece de alto según el paso de Zcal. */
   .cal-frame{container-type:inline-size;background:#fff}
   .cal-crop iframe{display:block;width:100%;height:850px;border:0}
-  .cal-crop[data-step="times"] iframe{height:820px}
-  .cal-crop[data-step="form"] iframe{height:1080px}
-  @container (min-width:600px){ .cal-crop[data-step="form"] iframe{height:1240px} }
   .cal-fallback{font-size:.85rem;color:var(--muted);text-align:center;padding:14px 18px;border-top:1px solid var(--line)}
   .cal-fallback a{color:var(--navy-800);font-weight:700;text-decoration:underline;text-decoration-color:var(--gold-cta);text-underline-offset:3px}
+
+  /* ============================ FILTRO previo al calendario ============================ */
+  [hidden]{display:none !important}
+  .step{padding:24px clamp(18px,4vw,32px) 26px;animation:step-in .32s var(--e-out)}
+  @keyframes step-in{from{opacity:.35;transform:translateY(10px)}}
+  .step h2{margin:0;font-family:var(--font-display);font-weight:700;font-size:clamp(1.22rem,5.2vw,1.45rem);line-height:1.28;letter-spacing:-.01em;color:var(--navy-800);text-wrap:balance}
+  .step h2:focus{outline:none}
+  .step p{margin:8px 0 0;color:var(--muted);line-height:1.5}
+  .opts{display:grid;gap:8px;margin:18px 0 0;padding:0;list-style:none}
+  .opt{display:flex;align-items:center;gap:13px;width:100%;min-height:48px;padding:10px 15px;border:1.5px solid #cfd9e3;border-radius:12px;background:#fff;color:var(--ink);font:600 1rem/1.35 var(--font-body);font-variant-numeric:tabular-nums;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color .15s,background-color .15s,color .15s,transform .15s var(--e-out)}
+  .opt small{display:block;margin-top:1px;color:var(--muted);font-size:.88rem;font-weight:400;transition:color .15s}
+  .opt .dot{flex:none;display:grid;place-items:center;width:22px;height:22px;border:1.5px solid #9fb0c0;border-radius:50%;transition:border-color .15s,background-color .15s}
+  .opt .dot svg{width:12px;height:12px;color:var(--navy-900);opacity:0;transform:scale(.6);transition:opacity .15s,transform .15s var(--e-out)}
+  .opt:active{transform:scale(.985)}
+  @media (hover:hover){ .opt:hover{border-color:var(--gold-cta);background:#fdf9f0} .opt:hover .dot{border-color:var(--gold-cta)} }
+  .opt[aria-pressed="true"]{border-color:var(--navy-800);background:var(--navy-800);color:#fff}
+  .opt[aria-pressed="true"] small{color:rgba(255,255,255,.8)}
+  .opt[aria-pressed="true"] .dot{border-color:var(--gold-cta);background:var(--gold-cta)}
+  .opt[aria-pressed="true"] .dot svg{opacity:1;transform:none}
+  #paso-llc .opt{min-height:68px}
+  .step-nav{display:flex;align-items:center;justify-content:space-between;margin:-12px 0 6px;color:var(--muted);font-size:.88rem}
+  .atras{display:flex;align-items:center;gap:6px;min-height:44px;margin-left:-8px;padding:0 10px 0 8px;border:0;background:none;color:var(--navy-800);font:600 .92rem/1 var(--font-body);cursor:pointer}
+  .atras svg{width:16px;height:16px}
+  @media (prefers-reduced-motion:reduce){ .step{animation:none} .opt,.opt *{transition:none} .opt:active{transform:none} }
+  .cta{display:flex;align-items:center;justify-content:center;min-height:52px;margin-top:24px;padding:12px 20px;border-radius:12px;background:var(--gold-cta);color:var(--navy-900);font:700 1rem/1.3 var(--font-display);text-align:center}
+  .cta:hover{background:#e0b05c}
+  .relink{display:block;min-height:44px;margin:10px auto 0;padding:10px 14px;border:0;background:none;color:var(--navy-800);font:600 .92rem/1.4 var(--font-body);text-decoration:underline;text-decoration-color:var(--gold-cta);text-underline-offset:3px;cursor:pointer}
 
   /* ============================ FOOTER ============================ */
   .footer{background:var(--navy-900);color:rgba(255,255,255,.7);padding-block:clamp(28px,4vw,40px);font-size:.84rem;line-height:1.6}
@@ -190,7 +254,7 @@
   .footer .foot-links a:hover{color:#fff}
 </style>
 </head>
-<body>
+<body data-paso="llc">
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TNRQGDM" height="0" width="0" style="display:none;visibility:hidden" title="gtm"></iframe></noscript>
 
 <div class="top-chrome">
@@ -199,7 +263,10 @@
       <a class="brand" href="https://sotomayorconsulting.com/" aria-label="Sotomayor Consulting International">
         <img src="/images/logos/logo_azul_horizontal-trim-368.png" srcset="/images/logos/logo_azul_horizontal-trim-368.png 368w, /images/logos/logo_azul_horizontal-trim-552.png 552w" sizes="(max-width: 430px) 151px, 177px" alt="Sotomayor Consulting International" width="731" height="165" fetchpriority="high" decoding="async" />
       </a>
-      <p class="header-msg">Elige la fecha y la hora de tu reunión</p>
+      <ol class="pasos" aria-label="Pasos para reservar tu reunión">
+        <li aria-current="step"><span class="n"><span>1</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 6.4 4.9 9l5-6"/></svg></span>Tu negocio</li>
+        <li><span class="n">2</span>Elige fecha y hora</li>
+      </ol>
     </div>
   </header>
 
@@ -225,21 +292,69 @@
   </div>
 </div>
 
+<div class="intro">
+  <div class="intro-bg" aria-hidden="true"><picture><source media="(max-width: 700px)" srcset="/images/hero/hero-business-m-720.avif" type="image/avif" /><img src="/images/hero/hero-business-1280.avif" alt="" width="1280" height="720" decoding="async" /></picture></div>
+  <div class="intro-txt">
+    <h1>Responde dos preguntas<br />y elige tu horario</h1>
+    <p>Reunión gratuita de 60 minutos por Zoom.</p>
+    <!-- Calificación escrita a mano: 4,4 leída en Trustpilot el 2026-12-28. Si cambia, actualizar aquí, en la página gemela y el archivo de estrellas. -->
+    <a class="trustpilot" href="https://es.trustpilot.com/review/sotomayorconsulting.com" target="_blank" rel="noopener" aria-label="Trustpilot: 4,4 de 5. Ver opiniones en una pestaña nueva">
+      <img src="/images/trustpilot/logo-white.svg" alt="" width="94" height="23" />
+      <img src="/images/trustpilot/stars-4.5.svg" alt="" width="107" height="20" />
+      <span>4,4 de 5</span>
+    </a>
+  </div>
+</div>
+
 <main id="agendar">
   <div class="book">
-    <h1 class="sr-only">Elige la fecha y la hora de tu reunión</h1>
+    <section class="step" id="paso-llc" aria-labelledby="llc-titulo">
+      <h2 id="llc-titulo" tabindex="-1">¿Ya tienes una LLC en Estados Unidos?</h2>
+      <ul class="opts">
+        <li><button type="button" class="opt" aria-pressed="false" data-llc="no"><span class="dot"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 6.4 4.9 9l5-6"/></svg></span><span>Todavía no<small>Quiero abrirla bien desde el inicio</small></span></button></li>
+        <li><button type="button" class="opt" aria-pressed="false" data-llc="si"><span class="dot"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 6.4 4.9 9l5-6"/></svg></span><span>Sí, ya tengo una<small>Quiero revisarla o ponerla en orden</small></span></button></li>
+      </ul>
+    </section>
+
+    <section class="step" id="paso-filtro" aria-labelledby="filtro-titulo" hidden>
+      <div class="step-nav">
+        <button type="button" class="atras" data-ir="llc"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>Atrás</button>
+        <span>Última pregunta</span>
+      </div>
+      <h2 id="filtro-titulo" tabindex="-1">¿Cuánto facturó tu negocio en los últimos 12 meses?</h2>
+      <p>En dólares, sumando todos los países. Basta un aproximado.</p>
+      <ul class="opts">
+        <li><button type="button" class="opt" aria-pressed="false" data-rango="Aún no factura"><span class="dot"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 6.4 4.9 9l5-6"/></svg></span><span>Aún no factura</span></button></li>
+        <li><button type="button" class="opt" aria-pressed="false" data-rango="Menos de $10.000 USD"><span class="dot"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 6.4 4.9 9l5-6"/></svg></span><span>Menos de $10.000</span></button></li>
+        <li><button type="button" class="opt" aria-pressed="false" data-rango="Entre $10.000 y $50.000 USD"><span class="dot"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 6.4 4.9 9l5-6"/></svg></span><span>$10.000 a $50.000</span></button></li>
+        <li><button type="button" class="opt" aria-pressed="false" data-rango="Entre $50.001 y $100.000 USD"><span class="dot"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 6.4 4.9 9l5-6"/></svg></span><span>$50.000 a $100.000</span></button></li>
+        <li><button type="button" class="opt" aria-pressed="false" data-rango="Entre $100.001 y $500.000 USD"><span class="dot"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 6.4 4.9 9l5-6"/></svg></span><span>$100.000 a $500.000</span></button></li>
+        <li><button type="button" class="opt" aria-pressed="false" data-rango="Entre $500.001 y $1.000.000 USD"><span class="dot"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 6.4 4.9 9l5-6"/></svg></span><span>$500.000 a $1 millón</span></button></li>
+        <li><button type="button" class="opt" aria-pressed="false" data-rango="Más de $1.000.000 USD"><span class="dot"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 6.4 4.9 9l5-6"/></svg></span><span>Más de $1 millón</span></button></li>
+      </ul>
+    </section>
+
+    <section class="step" id="paso-guia" aria-labelledby="guia-titulo" hidden>
+      <h2 id="guia-titulo" tabindex="-1">Por ahora, te sirve más la guía</h2>
+      <p>Esta reunión es para negocios que ya facturan. En la guía verás cuándo conviene abrir una LLC en Estados Unidos y qué revisar antes de dar el paso.</p>
+      <p>Cuando tengas tus primeras ventas, vuelve a esta página y elige tu horario.</p>
+      <a class="cta" href="/guia-llc-estados-unidos/">Ver la guía gratuita</a>
+      <button type="button" class="relink" data-ir="filtro">Cambiar mi respuesta</button>
+    </section>
+
+    <section id="paso-calendario" aria-labelledby="cal-titulo" hidden>
+    <h2 class="sr-only" id="cal-titulo" tabindex="-1">Elige la fecha y la hora de tu reunión</h2>
     <div class="cal-frame" id="cal-frame">
       <div class="cal-crop">
         <iframe
           id="zcalFrame"
           title="Calendario de reserva — Sotomayor Consulting"
-          src="https://zcal.co/t/agendar-asesoria-llc/60min?embed=1"
-          loading="eager"
           allow="clipboard-write; fullscreen">
         </iframe>
       </div>
     </div>
     <p class="cal-fallback">¿No carga? <a id="cal-open" href="https://zcal.co/t/agendar-asesoria-llc/60min" target="_blank" rel="noopener">Abre el calendario en una pestaña nueva</a>.</p>
+    </section>
   </div>
 </main>
 
@@ -262,59 +377,48 @@
     var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     /* ---------- el iframe crece de alto según el paso de Zcal (calendario → horas → formulario) ---------- */
-    // Mismo detector que gracias-por-tu-registro/reserva-pendiente (historial de la pestaña), pero aquí solo
-    // controla el ALTO del iframe — no hay recorte que quitar, así que no hace falta la rama especial de móvil.
     var calCrop = document.querySelector('.cal-crop');
     var zcalFrameEl = document.getElementById('zcalFrame');
-    var stepWatchStarted = false;
     var scrolledToGrid = false;
 
     if (calCrop && zcalFrameEl) {
-      var HISTORY_CAP = 50;
+      // Zcal incluye el lado interno de iframe-resizer (el mismo que usa su embed.js oficial): avisa cuando está
+      // listo, se le pide la altura una vez y desde ahí informa cada cambio. Sustituye al detector por
+      // history.length, que en una pestaña recién abierta (así llega quien viene de TikTok) no veía el primer paso.
+      // Medido 2026-12-28 en móvil: calendario 800 px, horas 597 px; cambiar de mes no cambia la altura.
+      var ZCAL_ORIGIN = 'https://zcal.co';
+      var pasosZcal = 0;
+      var altoCalendario = 0;
+      var altoPrevio = 0;
 
-      var setCalStep = function (step) {
-        var current = calCrop.getAttribute('data-step');
-        if (current === 'form' || current === step) return;
-        calCrop.setAttribute('data-step', step);
-      };
+      window.addEventListener('message', function (e) {
+        if (e.origin !== ZCAL_ORIGIN || e.source !== zcalFrameEl.contentWindow || typeof e.data !== 'string') return;
+        if (e.data === '[iFrameResizerChild]Ready') {
+          zcalFrameEl.contentWindow.postMessage('[iFrameSizer]zcalFrame:8:false:false:32:true:true:null:taggedElement:null:null:0:false:child:scroll:false', ZCAL_ORIGIN);
+          return;
+        }
+        var m = /^\[iFrameSizer\]zcalFrame:([\d.]+):[\d.]+:(\w+)/.exec(e.data);
+        if (!m || Number(m[1]) < 200) return;
+        var alto = Math.ceil(Number(m[1]));
+        var salto = Math.abs(alto - altoPrevio);
+        altoPrevio = alto;
+        zcalFrameEl.style.height = Math.max(alto, 544) + 'px'; // 544: mínimo del embed.js de Zcal
 
-      // Avances de historial hasta el formulario. Con el iframe ancho (medido 2026-10-23: 600 y 640 px) Zcal pone
-      // las horas al lado del calendario: elegir la fecha no suma historial y el primer avance ya es el formulario.
-      // Con 560 px o menos las horas son una vista aparte (fecha → horas → formulario = 2 avances). El corte real de
-      // Zcal está entre 561 y 599 px; si ahí todavía apila, el paso de horas solo queda más alto, sin ocultar nada.
-      var advancesToForm = function () {
-        return zcalFrameEl.getBoundingClientRect().width > 560 ? 1 : 2;
-      };
-
-      var startZcalStepWatch = function () {
-        if (stepWatchStarted) return;
-        stepWatchStarted = true;
-        var lastLen = window.history.length;
-        if (lastLen >= HISTORY_CAP - 2) { calCrop.setAttribute('data-step', 'form'); return; }
-        var lastHash = window.location.hash;
-        var advances = 0;
-        var stepTimer = window.setInterval(function () {
-          var len = window.history.length;
-          var hash = window.location.hash;
-          if (hash !== lastHash) { lastHash = hash; lastLen = len; return; }
-          if (len > lastLen) {
-            advances += len - lastLen;
-            var done = advances >= advancesToForm() || len >= HISTORY_CAP;
-            setCalStep(done ? 'form' : 'times');
-            if (done) window.clearInterval(stepTimer);
-          }
-          lastLen = len;
-        }, 150);
-      };
-
-      if (window.visualViewport) {
-        var baseViewportHeight = window.visualViewport.height;
-        window.visualViewport.addEventListener('resize', function () {
-          var height = window.visualViewport.height;
-          if (height > baseViewportHeight) baseViewportHeight = height;
-          if (baseViewportHeight - height > 150 && document.activeElement === zcalFrameEl) setCalStep('form');
-        });
-      }
+        // Antes de tocar el calendario, los cambios de altura son la propia carga.
+        if (m[2] !== 'mutationObserver' || document.activeElement !== zcalFrameEl) { if (!pasosZcal) altoCalendario = alto; return; }
+        if (alto === altoCalendario) { // volvió al calendario con «Atrás»
+          pasosZcal = 0;
+          scrolledToGrid = false;
+          window.scrollTo({ top: 0, behavior: 'instant' });
+          scrollToDateGrid();
+          return;
+        }
+        pasosZcal += 1;
+        scrolledToGrid = true;
+        // Horas y formulario empiezan arriba del iframe: sin subir la página quedan tapadas las primeras horas y el
+        // nombre. Los avisos de error del formulario (saltos de 24 a 119 px) no deben mover a la persona.
+        if (pasosZcal <= 2 || salto > 150) window.scrollTo({ top: 0, behavior: 'instant' });
+      });
 
       /* ---------- scroll único al cargar: lleva la cuadrícula de fechas justo debajo del chrome fijo ---------- */
       // Zcal solo muestra su propio encabezado (avatar, equipo, título, duración) en la vista inicial del
@@ -338,13 +442,79 @@
         if (delta > 4) window.scrollBy({ top: delta, left: 0, behavior: "auto" });
       };
 
-      zcalFrameEl.addEventListener('load', function () {
+      // Zcal se precarga oculto desde la primera pregunta: el scroll espera a que cargue y a que la persona ya lo vea.
+      var zcalCargado = false;
+      var irALasFechas = function (espera) {
         window.setTimeout(function () {
-          startZcalStepWatch();
-          scrollToDateGrid();
-        }, 2000);
+          if (zcalCargado && document.body.getAttribute('data-paso') === 'calendario') scrollToDateGrid();
+        }, espera);
+      };
+      zcalFrameEl.addEventListener('load', function () {
+        if (!zcalFrameEl.getAttribute('src')) return; // about:blank
+        zcalCargado = true;
+        irALasFechas(2000);
       });
     }
+
+    /* ---------- filtro: solo quien ya factura ve el calendario ---------- */
+    var ZCAL_URL = 'https://zcal.co/t/agendar-asesoria-llc/60min';
+    var NO_FACTURA = 'Aún no factura';
+    var pasos = { llc: 'llc-titulo', filtro: 'filtro-titulo', guia: 'guia-titulo', calendario: 'cal-titulo' };
+
+    var mostrar = function (paso) {
+      Object.keys(pasos).forEach(function (k) {
+        document.getElementById('paso-' + k).hidden = k !== paso;
+      });
+      document.body.setAttribute('data-paso', paso);
+      document.querySelectorAll('.pasos li').forEach(function (li, i) {
+        if ((i === 1) === (paso === 'calendario')) li.setAttribute('aria-current', 'step');
+        else li.removeAttribute('aria-current');
+      });
+      window.scrollTo(0, 0);
+      document.getElementById(pasos[paso]).focus({ preventScroll: true });
+    };
+
+    var zcalUrl = function (embed) {
+      var url = new URL(ZCAL_URL);
+      if (embed) url.searchParams.set('embed', '1');
+      // Solo se reenvían las utm_*: nunca datos personales de la URL.
+      new URLSearchParams(window.location.search).forEach(function (v, k) {
+        if (/^utm_[a-z]+$/.test(k)) url.searchParams.set(k, v);
+      });
+      return url.toString();
+    };
+
+    // Marca la opción tocada un instante antes de avanzar: sin eso, el cambio de pantalla parece un salto.
+    var alElegir = function (selector, avanzar) {
+      var botones = document.querySelectorAll(selector);
+      var ocupado = false;
+      botones.forEach(function (boton) {
+        boton.addEventListener('click', function () {
+          if (ocupado) return;
+          ocupado = true;
+          botones.forEach(function (b) { b.setAttribute('aria-pressed', String(b === boton)); });
+          window.setTimeout(function () { ocupado = false; avanzar(boton); }, 220);
+        });
+      });
+    };
+
+    alElegir('.opt[data-llc]', function (boton) {
+      if (window.dataLayer) window.dataLayer.push({ event: 'agenda_filtro_llc', tiene_llc: boton.getAttribute('data-llc') === 'si' });
+      mostrar('filtro');
+      if (!zcalFrameEl.getAttribute('src')) zcalFrameEl.src = zcalUrl(true); // Zcal pesa 1,5 MB: baja mientras responde la segunda pregunta
+    });
+    alElegir('.opt[data-rango]', function (boton) {
+      var rango = boton.getAttribute('data-rango');
+      var califica = rango !== NO_FACTURA;
+      if (window.dataLayer) window.dataLayer.push({ event: 'agenda_filtro_facturacion', facturacion: rango, califica: califica });
+      if (!califica) { mostrar('guia'); return; }
+      document.getElementById('cal-open').href = zcalUrl(false);
+      mostrar('calendario');
+      irALasFechas(600);
+    });
+    document.querySelectorAll('[data-ir]').forEach(function (boton) {
+      boton.addEventListener('click', function () { mostrar(boton.getAttribute('data-ir')); });
+    });
 
     if (window.dataLayer) window.dataLayer.push({ event: 'view_agendar_calendar_page' });
   })();
